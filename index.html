@@ -304,7 +304,7 @@ function tabs(host,items,onPick){
 /* ---------- sorte (barras divergentes) ---------- */
 function sorte(){
   const L=(D.ligas||[]).filter(l=>(l.sorte||[]).length>=6);
-  if(!L.length){$("#tabsSorte").innerHTML="";$("#chartSorte").innerHTML='<div class="empty">As tabelas ao vivo (TheSportsDB, API-SPORTS, BALLDONTLIE, API Futebol) entram aqui assim que a coleta automática rodar no GitHub.</div>';return}
+  if(!L.length){$("#tabsSorte").innerHTML="";$("#chartSorte").innerHTML='<div class="empty">Este gráfico precisa de uma tabela completa. A chave gratuita do TheSportsDB entrega só os 5 primeiros de cada liga; com a chave do BALLDONTLIE (NBA) ou da API Futebol (Brasileirão) cadastrada nos segredos do repositório, a análise de sorte aparece aqui na coleta seguinte.</div>';return}
   tabs($("#tabsSorte"),L.map(l=>l.liga),i=>drawSorte(L[i]));
 }
 function drawSorte(l){

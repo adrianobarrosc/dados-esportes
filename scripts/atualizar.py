@@ -404,7 +404,7 @@ def coletar_statsbomb():
         meta = next((c for c in comps if c["competition_id"] == cid and c["season_id"] == sid), None)
         if not meta:
             continue
-        stamp = meta.get("match_updated", "")
+        stamp = meta.get("match_updated", "") + "|v3"  # mude o sufixo para forçar o recálculo
         cpath = CACHE / f"sb_{cid}_{sid}.json"
         if cpath.exists():
             cached = json.loads(cpath.read_text())
@@ -763,7 +763,7 @@ def roteiro_modelo(top, extras):
     if extras:
         radar = "No radar da página, outros números em alta. " + " ".join(f"{e['titulo']}. {e['resumo']}" for e in extras[:3])
     fecho = ("Ganhar é o que aparece na tabela; o processo é o que se repete. "
-             "Os gráficos completos estão na página. Até amanhã.")
+             "Os gráficos completos estão na página. Até a próxima atualização.")
     return "\n\n".join(p for p in [abertura, corpo, conceito, radar, fecho] if p)
 
 
