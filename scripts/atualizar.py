@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# coleta disparada manualmente para ler os novos segredos
 """
 Dados & Esportes — coletor diário + análises no espírito Moneyball.
 
