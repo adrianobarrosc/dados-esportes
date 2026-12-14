@@ -32,35 +32,32 @@ def hit(nome, url, headers=None):
     out[nome] = info
     return js
 
+import time
 T = f"https://www.thesportsdb.com/api/v1/json/{os.getenv('THESPORTSDB_KEY') or '123'}"
-for lid, s, nm in [("4328","2026-2027","PL"),("4351","2026","BR"),("4387","2026-2027","NBA"),("4480","2026-2027","UCL"),("4391","2026","NFL")]:
-    hit(f"tsdb_season_{nm}", f"{T}/eventsseason.php?id={lid}&s={s}")
-    hit(f"tsdb_past_{nm}", f"{T}/eventspastleague.php?id={lid}")
-    hit(f"tsdb_next_{nm}", f"{T}/eventsnextleague.php?id={lid}")
-    hit(f"tsdb_table_{nm}", f"{T}/lookuptable.php?l={lid}&s={s}")
-hit("tsdb_round_PL16", f"{T}/eventsround.php?id=4328&r=16&s=2026-2027")
-hit("tsdb_round_BR38", f"{T}/eventsround.php?id=4351&r=38&s=2026")
-hit("tsdb_day", f"{T}/eventsday.php?d=2026-12-13&s=Soccer")
-hit("tsdb_teams_PL", f"{T}/search_all_teams.php?l=English%20Premier%20League")
-
-k = os.getenv("API_FUTEBOL_KEY")
-if k:
-    H = {"Authorization": f"Bearer {k}"}; B = "https://api.api-futebol.com.br/v1"
-    hit("af_campeonatos", f"{B}/campeonatos", H)
-    hit("af_camp10", f"{B}/campeonatos/10", H)
-    hit("af_rodadas10", f"{B}/campeonatos/10/rodadas", H)
-    hit("af_aovivo", f"{B}/ao-vivo", H)
+def th(nome, url):
+    r = hit(nome, url); time.sleep(2.5); return r
+th("tsdb_round_PL16", f"{T}/eventsround.php?id=4328&r=16&s=2026-2027")
+th("tsdb_round_PL1", f"{T}/eventsround.php?id=4328&r=1&s=2026-2027")
+th("tsdb_round_BR38", f"{T}/eventsround.php?id=4351&r=38&s=2026")
+th("tsdb_round_BR20", f"{T}/eventsround.php?id=4351&r=20&s=2026")
+th("tsdb_day_NBA", f"{T}/eventsday.php?d=2026-12-13&l=4387")
+th("tsdb_day_soccer", f"{T}/eventsday.php?d=2026-12-13&s=Soccer")
+th("tsdb_stats", f"{T}/lookupeventstats.php?id=2494147")
+th("tsdb_table_NBA", f"{T}/lookuptable.php?l=4387&s=2026-2027")
+th("tsdb_season_UCL", f"{T}/eventsseason.php?id=4480&s=2026-2027")
+th("tsdb_table_UCL", f"{T}/lookuptable.php?l=4480&s=2026-2027")
 k = os.getenv("API_SPORTS_KEY")
 if k:
     H = {"x-apisports-key": k}
-    hit("as_status", "https://v3.football.api-sports.io/status", H)
-    hit("as_league71", "https://v3.football.api-sports.io/leagues?id=71&current=true", H)
-    hit("as_fixtures71_2026", "https://v3.football.api-sports.io/fixtures?league=71&season=2026&last=5", H)
-    hit("as_nba_status", "https://v1.basketball.api-sports.io/status", H)
-    hit("as_nba_games", "https://v1.basketball.api-sports.io/games?league=12&season=2026-2027&date=2026-12-13", H)
-k = os.getenv("BALLDONTLIE_KEY")
-out["_bdl_presente"] = bool(k)
-if k:
-    hit("bdl_games", "https://api.balldontlie.io/v1/games?seasons[]=2026&per_page=5", {"Authorization": k})
+    js = hit("as_date_1213", "https://v3.football.api-sports.io/fixtures?date=2026-12-13", H)
+    if js and js.get("response"):
+        ids = [f["fixture"]["id"] for f in js["response"] if f["league"]["id"] == 39 and f["fixture"]["status"]["short"] == "FT"]
+        out["as_date_ligas"] = sorted({f["league"]["name"]+"|"+str(f["league"]["id"]) for f in js["response"] if f["league"]["id"] in (39,140,135,78,61,2,71,94,88)})
+        if ids:
+            hit("as_stats_fix", f"https://v3.football.api-sports.io/fixtures/statistics?fixture={ids[0]}", H)
+            hit("as_events_fix", f"https://v3.football.api-sports.io/fixtures/events?fixture={ids[0]}", H)
+    hit("as_date_1101", "https://v3.football.api-sports.io/fixtures?date=2026-11-01", H)
+    hit("as_date_0901", "https://v3.football.api-sports.io/fixtures?date=2026-09-01", H)
+    hit("as_status2", "https://v3.football.api-sports.io/status", H)
 Path("data").mkdir(exist_ok=True)
 Path("data/sonda.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
