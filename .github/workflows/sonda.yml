@@ -1,0 +1,28 @@
+name: Sonda das APIs
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/sonda.py", ".github/workflows/sonda.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: atualizar
+  cancel-in-progress: false
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - env:
+          THESPORTSDB_KEY: ${{ secrets.THESPORTSDB_KEY || secrets.THESPORTSDB_API_KEY || secrets.TSDB_KEY }}
+          API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY || secrets.APISPORTS_KEY || secrets.API_FOOTBALL_KEY }}
+          BALLDONTLIE_KEY: ${{ secrets.BALLDONTLIE_KEY || secrets.BALLDONTLIE_API_KEY || secrets.BALL_DONT_LIE_KEY || secrets.BDL_KEY }}
+          API_FUTEBOL_KEY: ${{ secrets.API_FUTEBOL_KEY || secrets.APIFUTEBOL_KEY }}
+        run: python scripts/sonda.py
+      - run: |
+          git config user.name "dados-esportes-bot"; git config user.email "actions@users.noreply.github.com"
+          git add data/sonda.json; git commit -m "Sonda das APIs" || exit 0
+          git pull --rebase -X ours origin main || true; git push
