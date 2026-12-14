@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# coleta disparada manualmente para ler os novos segredos
 """
 Dados & Esportes — coletor diário + análises no espírito Moneyball.
 
@@ -155,21 +154,58 @@ def temporadas(tipo):
     return [f"{ini}-{ini + 1}", f"{ini - 1}-{ini}"]
 
 
+# meses em que cada competição costuma estar em andamento (prioriza chamadas e tópicos)
 LIGAS_TSDB = [
-    {"id": "4351", "nome": "Brasileirão Série A", "esporte": "futebol", "temp": "ano"},
-    {"id": "4328", "nome": "Premier League", "esporte": "futebol", "temp": "cruzado"},
-    {"id": "4335", "nome": "La Liga", "esporte": "futebol", "temp": "cruzado"},
-    {"id": "4387", "nome": "NBA", "esporte": "basquete", "temp": "cruzado"},
-    {"id": "4391", "nome": "NFL", "esporte": "futebol americano", "temp": "ano"},
+    {"id": "4351", "nome": "Brasileirão Série A", "esporte": "futebol", "temp": "ano", "meses": range(1, 13), "fim": (12, 8)},
+    {"id": "4328", "nome": "Premier League", "esporte": "futebol", "temp": "cruzado", "meses": [8, 9, 10, 11, 12, 1, 2, 3, 4, 5]},
+    {"id": "4335", "nome": "La Liga", "esporte": "futebol", "temp": "cruzado", "meses": [8, 9, 10, 11, 12, 1, 2, 3, 4, 5]},
+    {"id": "4332", "nome": "Serie A (Itália)", "esporte": "futebol", "temp": "cruzado", "meses": [8, 9, 10, 11, 12, 1, 2, 3, 4, 5]},
+    {"id": "4331", "nome": "Bundesliga", "esporte": "futebol", "temp": "cruzado", "meses": [8, 9, 10, 11, 12, 1, 2, 3, 4, 5]},
+    {"id": "4480", "nome": "Champions League", "esporte": "futebol", "temp": "cruzado", "meses": [9, 10, 11, 12, 1, 2, 3, 4, 5]},
+    {"id": "4387", "nome": "NBA", "esporte": "basquete", "temp": "cruzado", "meses": [10, 11, 12, 1, 2, 3, 4, 5, 6]},
+    {"id": "4391", "nome": "NFL", "esporte": "futebol americano", "temp": "ano", "meses": [9, 10, 11, 12, 1, 2]},
+    {"id": "4380", "nome": "NHL", "esporte": "hóquei", "temp": "cruzado", "meses": [10, 11, 12, 1, 2, 3, 4, 5, 6]},
 ]
+
+
+def no_calendario(lg):
+    if TODAY.month not in lg.get("meses", range(1, 13)):
+        return False
+    fim = lg.get("fim")  # (mês, dia) aproximado do fim da temporada
+    return not (fim and (TODAY.month, TODAY.day) > fim)
+
+
+def situacao(liga):
+    """'andamento' | 'encerrada' | 'indefinida' — jogo nos últimos 10 dias manda; depois o calendário."""
+    datas = [j.get("data") for j in liga.get("jogos") or [] if j.get("data")]
+    if datas:
+        ult = dt.date.fromisoformat(max(datas)[:10])
+        if (TODAY - ult).days <= 10:
+            return "andamento"
+    tab = liga.get("tabela") or []
+    temp = str(liga.get("temporada") or "")
+    anos = [int(x) for x in re.findall(r"20\d\d", temp)]
+    if anos and max(anos) < TODAY.year and not (TODAY.month <= 6 and max(anos) == TODAY.year):
+        if not (len(anos) == 2 and max(anos) >= TODAY.year):
+            return "encerrada"
+    if tab and liga.get("esporte") == "futebol":
+        js = [t["j"] for t in tab if t.get("j")]
+        if len(tab) >= 18 and js and min(js) == max(js) and min(js) >= 2 * (len(tab) - 1):
+            return "encerrada"  # todos jogaram turno e returno
+    if "calendario" in liga:
+        return "andamento" if liga["calendario"] else "encerrada"
+    if datas:
+        return "encerrada"
+    return "indefinida"
 
 
 def coletar_thesportsdb():
     ligas = []
     total = 0
-    for lg in LIGAS_TSDB:
+    # competições em andamento são chamadas primeiro (importa quando há limite de requisições)
+    for lg in sorted(LIGAS_TSDB, key=lambda x: not no_calendario(x)):
         item = {"liga": lg["nome"], "esporte": lg["esporte"], "fonte": "TheSportsDB",
-                "tabela": [], "jogos": [], "temporada": None}
+                "tabela": [], "jogos": [], "temporada": None, "calendario": no_calendario(lg)}
         for s in temporadas(lg["temp"]):
             try:
                 js = get_json(f"{TSDB}/lookuptable.php?l={lg['id']}&s={urllib.parse.quote(s)}")
@@ -246,9 +282,40 @@ def coletar_apisports():
                 ligas.append({"liga": nome, "esporte": "futebol", "fonte": "API-SPORTS",
                               "temporada": season, "tabela": tab, "jogos": []})
                 break
+    # plano gratuito não libera a temporada atual nas tabelas: tenta os jogos de hoje/ao vivo
+    if not ligas:
+        try:
+            for q in ("live=all", f"date={TODAY.isoformat()}&timezone=America/Sao_Paulo"):
+                js = get_json(f"https://v3.football.api-sports.io/fixtures?{q}", h)
+                if js.get("errors"):
+                    msgs.append(json.dumps(js["errors"], ensure_ascii=False)[:160])
+                    continue
+                por_liga: dict[str, dict] = {}
+                for f in js.get("response") or []:
+                    if f["goals"]["home"] is None:
+                        continue
+                    nome = f["league"]["name"]
+                    lg = por_liga.setdefault(nome, {"liga": f"{nome} (API-SPORTS · hoje)", "esporte": "futebol",
+                                                    "fonte": "API-SPORTS", "temporada": str(f["league"]["season"]),
+                                                    "tabela": [], "jogos": [], "calendario": True})
+                    lg["jogos"].append({"data": f["fixture"]["date"][:10], "mandante": f["teams"]["home"]["name"],
+                                        "visitante": f["teams"]["away"]["name"], "gm": f["goals"]["home"],
+                                        "gv": f["goals"]["away"], "status": f["fixture"]["status"]["short"]})
+                prior = {"Serie A", "Premier League", "La Liga", "UEFA Champions League", "Copa Libertadores",
+                         "Bundesliga", "Ligue 1", "Copa Do Brasil"}
+                ligas = sorted(por_liga.values(), key=lambda l: (l["liga"].split(" (")[0] not in prior, -len(l["jogos"])))[:4]
+                if ligas:
+                    break
+        except Exception as e:  # noqa: BLE001
+            msgs.append(str(e)[:120])
     ok = bool(ligas)
-    mark("API-SPORTS", ok, f"{len(ligas)} tabelas" if ok else ("; ".join(msgs)[:200] or "sem dados"),
-         sum(len(l["tabela"]) for l in ligas))
+    if ok:
+        msg = f"{len(ligas)} competições"
+    elif any("2022 to 2024" in m for m in msgs):
+        msg = "chave ativa, mas o plano gratuito só libera temporadas de 2022 a 2024 (nada em andamento)"
+    else:
+        msg = "; ".join(msgs)[:200] or "sem dados"
+    mark("API-SPORTS", ok, msg, sum(len(l["tabela"]) + len(l["jogos"]) for l in ligas))
     return ligas
 
 
@@ -316,17 +383,31 @@ def coletar_apifutebol():
     ligas = []
     try:
         camps = get_json(f"{base}/campeonatos", h)
-        alvo = [c for c in camps if re.search(r"brasileir", c.get("nome", ""), re.I)
-                and re.search(r"s[ée]rie a|^campeonato brasileiro$", c.get("nome", ""), re.I)] or camps[:1]
-        for c in alvo[:1]:
+        camps = camps if isinstance(camps, list) else []
+
+        def prioridade(c):
+            st_ = str(c.get("status", "")).lower()
+            em_and = "andamento" in st_ or "andamento" in str(c.get("edicao_atual", {}).get("status", "")).lower()
+            bras = bool(re.search(r"brasileir", c.get("nome", ""), re.I))
+            return (not em_and, not bras, c.get("campeonato_id", 999))
+
+        disponiveis = []
+        for c in sorted(camps, key=prioridade)[:4]:
             cid = c["campeonato_id"]
-            tab = get_json(f"{base}/campeonatos/{cid}/tabela", h)
+            try:
+                tab = get_json(f"{base}/campeonatos/{cid}/tabela", h)
+            except Exception as e:  # noqa: BLE001
+                disponiveis.append(f"{c.get('nome')}: sem acesso")
+                log("apifutebol tabela", c.get("nome"), e)
+                continue
             rows = tab if isinstance(tab, list) else (tab.get("tabela") or [])
+            if rows and isinstance(rows[0], dict) and "time" not in rows[0]:
+                rows = next((v for v in rows[0].values() if isinstance(v, list)), [])  # tabela por grupos
             t2 = [{"time": r["time"]["nome_popular"], "pos": r.get("posicao"), "j": r.get("jogos", 0),
                    "v": r.get("vitorias", 0), "e": r.get("empates", 0), "d": r.get("derrotas", 0),
                    "gp": r.get("gols_pro", 0), "gc": r.get("gols_contra", 0), "pts": r.get("pontos", 0),
                    "escudo": r["time"].get("escudo"), "forma": "".join(r.get("ultimos_jogos", []) or [])}
-                  for r in rows]
+                  for r in rows if isinstance(r, dict) and "time" in r]
             art = []
             try:
                 a = get_json(f"{base}/campeonatos/{cid}/artilharia", h)
@@ -336,9 +417,13 @@ def coletar_apifutebol():
             except Exception as e:  # noqa: BLE001
                 log("apifutebol artilharia", e)
             if t2:
+                st_ = str(c.get("status", "")).lower()
                 ligas.append({"liga": f"{c.get('nome', 'Brasileirão')} (API Futebol)", "esporte": "futebol",
-                              "fonte": "API Futebol", "temporada": str(c.get("edicao_atual", {}).get("temporada", "")),
-                              "tabela": t2, "jogos": [], "artilharia": art})
+                              "fonte": "API Futebol", "temporada": str((c.get("edicao_atual") or {}).get("temporada", "")),
+                              "tabela": t2, "jogos": [], "artilharia": art,
+                              **({"calendario": "andamento" in st_} if st_ else {})})
+            if len(ligas) >= 2:
+                break
         mark("API Futebol", bool(ligas), f"{len(ligas)} tabela(s)", sum(len(l["tabela"]) for l in ligas))
     except Exception as e:  # noqa: BLE001
         mark("API Futebol", False, f"erro: {e}"[:200])
@@ -526,7 +611,8 @@ def analisar_statsbomb(nome, matches, chutes):
 #  Análises das ligas ao vivo
 # --------------------------------------------------------------------------- #
 def analisar_liga(l):
-    a = {"liga": l["liga"], "esporte": l["esporte"], "fonte": l["fonte"], "temporada": l.get("temporada")}
+    a = {"liga": l["liga"], "esporte": l["esporte"], "fonte": l["fonte"], "temporada": l.get("temporada"),
+         "situacao": situacao(l)}
     if l.get("tabela"):
         tab = sorted(l["tabela"], key=lambda t: t.get("pos") or 99)
         a["tabela"] = tab
@@ -575,16 +661,30 @@ def analisar_liga(l):
 # --------------------------------------------------------------------------- #
 #  Em alta: ranking de candidatos a "tópico do dia"
 # --------------------------------------------------------------------------- #
+PESO_SITUACAO = {"andamento": 1.6, "indefinida": 1.0, "encerrada": 0.6}
+
+
 def em_alta(ligas, torneios):
     cand = []
     for l in ligas:
+        if l.get("situacao") == "andamento" and l.get("jogos"):
+            j = max(l["jogos"], key=lambda g: (abs(g["gm"] - g["gv"]), g["gm"] + g["gv"], g.get("data") or ""))
+            un = "gols" if l["esporte"] == "futebol" else "pontos"
+            cand.append({
+                "id": f"rodada-{l['liga']}-{j.get('data')}", "tipo": "rodada", "liga": l["liga"],
+                "peso": 0.55 + min(abs(j["gm"] - j["gv"]), 30 if un == "pontos" else 4) / (40 if un == "pontos" else 8),
+                "titulo": f"{j['mandante']} {j['gm']}–{j['gv']} {j['visitante']}",
+                "resumo": f"Resultado mais elástico da rodada mais recente de {l['liga'].split(' (')[0]} "
+                          f"({j.get('data') or 'data não informada'}); competição em andamento.",
+                "dados": {**j, "liga": l["liga"]},
+            })
         s = l.get("sorte") or []
         if len(s) >= 6:
             sortudo, azarado = s[0], s[-1]
             unidade = "pontos" if l["esporte"] == "futebol" else "vitórias"
             cand.append({
                 "id": f"sorte-{l['liga']}", "tipo": "sorte", "liga": l["liga"], "peso": abs(sortudo["sorte"]) / 3 + 1.2,
-                "titulo": f"{sortudo['time']} vive acima do placar em {l['liga']}",
+                "titulo": f"{sortudo['time']} vive acima do placar em {l['liga'].split(' (')[0]}",
                 "resumo": f"{sortudo['time']} tem {'+' if sortudo['sorte']>=0 else ''}{br(sortudo['sorte'],1)} {unidade} acima do esperado pelo saldo; "
                           f"{azarado['time']} está {br(azarado['sorte'],1)} abaixo. Tendência de regressão à média.",
                 "dados": {"sortudo": sortudo, "azarado": azarado, "unidade": unidade,
@@ -594,7 +694,7 @@ def em_alta(ligas, torneios):
         if z:
             cand.append({
                 "id": f"zebra-{l['liga']}", "tipo": "zebra", "liga": l["liga"], "peso": z[0]["gap_posicoes"] / 6,
-                "titulo": f"Zebra recente em {l['liga']}",
+                "titulo": f"Zebra recente em {l['liga'].split(' (')[0]}",
                 "resumo": f"{z[0]['mandante']} {z[0]['gm']}–{z[0]['gv']} {z[0]['visitante']}: "
                           f"{z[0]['gap_posicoes']} posições de diferença na tabela.",
                 "dados": z[0],
@@ -604,7 +704,7 @@ def em_alta(ligas, torneios):
             cand.append({
                 "id": f"mando-{l['liga']}", "tipo": "mando", "liga": l["liga"],
                 "peso": abs(rj["vit_mandante"] - 0.45) * 4,
-                "titulo": f"Fator casa em {l['liga']}: {rj['vit_mandante'] * 100:.0f}% de vitórias do mandante",
+                "titulo": f"Fator casa em {l['liga'].split(' (')[0]}: {rj['vit_mandante'] * 100:.0f}% de vitórias do mandante",
                 "resumo": f"Amostra dos últimos {rj['n']} jogos; média de {br(rj['media_pontos'])} "
                           f"{'gols' if l['esporte'] == 'futebol' else 'pontos'} por partida.",
                 "dados": rj,
@@ -636,10 +736,15 @@ def em_alta(ligas, torneios):
             vistos.add(k)
             unicos.append(c)
     cand = unicos
-    # dados ao vivo pesam mais que o arquivo histórico
+    # prioridade: competições em andamento > indefinidas > encerradas > arquivo histórico
+    sit = {l["liga"]: l.get("situacao", "indefinida") for l in ligas}
     for c in cand:
-        c["score"] = round(c["peso"] * (0.55 if c.get("arquivo") else 1.0), 3)
-    cand.sort(key=lambda c: -c["score"])
+        c["situacao"] = "arquivo" if c.get("arquivo") else sit.get(c["liga"], "indefinida")
+        mult = 0.4 if c.get("arquivo") else PESO_SITUACAO.get(c["situacao"], 1.0)
+        c["score"] = round(c["peso"] * mult, 3)
+    # competições em andamento vêm sempre antes; dentro de cada grupo, pela força do sinal
+    tier = {"andamento": 0, "indefinida": 1, "encerrada": 2, "arquivo": 3}
+    cand.sort(key=lambda c: (tier.get(c["situacao"], 1), -c["score"]))
     # rotação: o tópico fica estável ao longo do dia e muda de um dia para o outro
     lp = DATA / "latest.json"
     if lp.exists() and len(cand) > 1:
@@ -654,9 +759,9 @@ def em_alta(ligas, torneios):
                     ontem_id = (json.loads(h.read_text()).get("topico") or {}).get("id")
                     break
             if prev_dia == TODAY.isoformat() and prev_id:
-                # mesmo dia: mantém o tópico se ele ainda existir
+                # mesmo dia: mantém o tópico se ele ainda estiver entre os mais fortes (≥ 80% do líder)
                 i = next((k for k, c in enumerate(cand) if c["id"] == prev_id), None)
-                if i:
+                if i and cand[i]["situacao"] == cand[0]["situacao"] and cand[i]["score"] >= 0.8 * cand[0]["score"]:
                     cand.insert(0, cand.pop(i))
             elif cand[0]["id"] == ontem_id:
                 cand[0], cand[1] = cand[1], cand[0]
@@ -722,6 +827,10 @@ def roteiro_modelo(top, extras):
             corpo += ("Ou seja: o saldo explica quase tudo, e o que sobra é ruído, calendário e um pouco de sorte. "
                       if d["r"] >= 0.8 else
                       "É uma relação mais fraca do que o normal, sinal de muitos jogos decididos por detalhe. ")
+        if top.get("situacao") == "andamento":
+            corpo += "Como a competição está em andamento, ainda há jogos para essa diferença se corrigir. "
+        elif top.get("situacao") == "encerrada":
+            corpo += "Com a temporada encerrada, a pergunta passa a ser o que esperar do próximo ano. "
         corpo += ("A leitura Moneyball é direta. Se você fosse diretor esportivo, apostaria no processo do time "
                   "azarado e desconfiaria da fase do time sortudo, antes que o mercado perceba a diferença.")
     elif top["tipo"] == "xg":
@@ -746,6 +855,14 @@ def roteiro_modelo(top, extras):
             "Por isso, olhar só o resultado engana: um time que perde jogando melhor tende a voltar a vencer, "
             "e um que vence jogando pior está pegando crédito emprestado. Um bom departamento de análise "
             "não muda o plano de jogo por causa de uma derrota assim; muda quando o processo piora."
+        )
+    elif top["tipo"] == "rodada":
+        corpo = (
+            f"O assunto do dia vem de uma competição em andamento, {d['liga'].split(' (')[0]}: "
+            f"{d['mandante']} {d['gm']} a {d['gv']} {d['visitante']}. Placares elásticos chamam atenção, mas a "
+            "pergunta Moneyball é outra: quanto desse resultado se repete? Margens grandes costumam dizer mais sobre "
+            "a força real dos times do que vitórias apertadas, porque dependem menos de um lance isolado. "
+            "Ainda assim, um jogo é uma amostra de um. O sinal aparece quando o mesmo padrão se repete por várias rodadas."
         )
     elif top["tipo"] == "zebra":
         corpo = (
@@ -894,6 +1011,8 @@ def main():
     if bdl:
         brutas.append(bdl)
     ligas = [analisar_liga(l) for l in brutas]
+    ordem = {"andamento": 0, "indefinida": 1, "encerrada": 2}
+    ligas.sort(key=lambda l: ordem.get(l["situacao"], 1))
     cand = em_alta(ligas, torneios)
     sem_audio = "--sem-audio" in sys.argv
     topico = cand[0] if cand else None

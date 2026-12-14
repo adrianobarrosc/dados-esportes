@@ -77,6 +77,11 @@ section{margin-top:40px}
 .trend p{margin:0;color:var(--text-secondary);font-size:13px}
 .tag{display:inline-block;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-right:6px}
 .tag.arq{color:#b9a46a;border-color:#4b4330}
+.tag.live{color:#7fe08e;border-color:#245c2e}
+.tag.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--good);margin-right:5px;vertical-align:1px;animation:pulse 1.6s infinite}
+.tag.fim{color:#8b9096}
+@keyframes pulse{50%{opacity:.3}}
+.tabs button .lv{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:1px}
 /* tiles */
 .tile .k{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary)}
 .tile .v{font:600 40px/1.05 var(--disp);margin:6px 0 2px}
@@ -153,7 +158,7 @@ footer{margin-top:60px;color:var(--text-muted);font-size:12px;text-align:center}
 <main class="wrap">
   <section>
     <div class="sh"><h3><small>Em alta</small>O que os números estão dizendo</h3>
-      <p>Candidatos a tópico do dia, ordenados por força do sinal estatístico. Dados ao vivo pesam mais que o arquivo histórico.</p></div>
+      <p>Competições em andamento vêm sempre primeiro; depois as encerradas e o arquivo histórico. Dentro de cada grupo, vale a força do sinal estatístico.</p></div>
     <div class="grid g2" style="align-items:start">
       <div class="card" id="trends"></div>
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
@@ -275,11 +280,15 @@ function player(){
   if("mediaSession" in navigator&&t)navigator.mediaSession.metadata=new MediaMetadata({title:t.titulo,artist:"Dados & Esportes",artwork:[{src:"icon-192.png",sizes:"192x192"}]});
 }
 
+/* ---------- situação da competição ---------- */
+const selo=s=>s==="andamento"?'<span class="tag live">em andamento</span>':s==="encerrada"?'<span class="tag fim">encerrada</span>':s==="arquivo"?'<span class="tag arq">arquivo</span>':"";
+const ORD={andamento:0,indefinida:1,encerrada:2};
+const porSituacao=L=>[...L].sort((a,b)=>(ORD[a.situacao]??1)-(ORD[b.situacao]??1));
 /* ---------- em alta ---------- */
 function trends(){
   const L=D.em_alta||[];
   $("#trends").innerHTML=L.length?L.slice(0,6).map((c,i)=>`<div class="trend"><div class="rank">${String(i+1).padStart(2,"0")}</div><div>
-    <div><span class="tag">${esc(c.liga)}</span>${c.arquivo?'<span class="tag arq">arquivo</span>':""}</div>
+    <div><span class="tag">${esc(c.liga.split(" (")[0])}</span>${selo(c.situacao)}</div>
     <h4>${esc(c.titulo)}</h4><p>${esc(c.resumo)}</p></div></div>`).join(""):'<div class="empty">Sem sinais fortes nesta coleta.</div>';
 }
 function conceito(){
@@ -295,17 +304,17 @@ function conceito(){
 }
 
 /* ---------- tabs helper ---------- */
-function tabs(host,items,onPick){
-  host.innerHTML="";items.forEach((it,i)=>{const b=document.createElement("button");b.role="tab";b.textContent=it;b.setAttribute("aria-selected",i===0);
+function tabs(host,items,onPick,live=[]){
+  host.innerHTML="";items.forEach((it,i)=>{const b=document.createElement("button");b.role="tab";b.innerHTML=(live[i]?'<span class="lv" aria-label="em andamento"></span>':"")+esc(it);b.setAttribute("aria-selected",i===0);
     b.onclick=()=>{host.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));onPick(i)};host.appendChild(b)});
   if(items.length)onPick(0);
 }
 
 /* ---------- sorte (barras divergentes) ---------- */
 function sorte(){
-  const L=(D.ligas||[]).filter(l=>(l.sorte||[]).length>=6);
+  const L=porSituacao((D.ligas||[]).filter(l=>(l.sorte||[]).length>=6));
   if(!L.length){$("#tabsSorte").innerHTML="";$("#chartSorte").innerHTML='<div class="empty">Este gráfico precisa de uma tabela completa. A chave gratuita do TheSportsDB entrega só os 5 primeiros de cada liga; com a chave do BALLDONTLIE (NBA) ou da API Futebol (Brasileirão) cadastrada nos segredos do repositório, a análise de sorte aparece aqui na coleta seguinte.</div>';return}
-  tabs($("#tabsSorte"),L.map(l=>l.liga),i=>drawSorte(L[i]));
+  tabs($("#tabsSorte"),L.map(l=>l.liga.split(" (")[0]+(l.temporada?" "+l.temporada:"")),i=>drawSorte(L[i]),L.map(l=>l.situacao==="andamento"));
 }
 function drawSorte(l){
   const rows=l.sorte, fut=l.esporte==="futebol", un=fut?"pts":"V";
@@ -333,7 +342,7 @@ function drawSorte(l){
     hit.addEventListener("mouseleave",hideTip);
   });
   $("#chartSorte").innerHTML="";$("#chartSorte").appendChild(s);
-  $("#noteSorte").textContent=(fut?"Pontos esperados por regressão de pontos/jogo sobre saldo/jogo na própria liga.":`Expectativa pitagórica com expoente ${l.expoente}.`)+
+  $("#noteSorte").textContent=(l.situacao==="andamento"?"Competição em andamento. ":l.situacao==="encerrada"?"Temporada encerrada. ":"")+(fut?"Pontos esperados por regressão de pontos/jogo sobre saldo/jogo na própria liga.":`Expectativa pitagórica com expoente ${l.expoente}.`)+
     (l.r_saldo_pontos!=null?` Correlação saldo × pontos: r = ${fmt(l.r_saldo_pontos,2)}.`:"")+` Fonte: ${l.fonte}${l.temporada?" · temporada "+l.temporada:""}.`;
 }
 
@@ -405,18 +414,18 @@ function drawDumb(t){
 
 /* ---------- jogos ---------- */
 function jogos(){
-  const L=(D.ligas||[]).filter(l=>(l.jogos||[]).length||l.resumo_jogos);
+  const L=porSituacao((D.ligas||[]).filter(l=>(l.jogos||[]).length||l.resumo_jogos||(l.tabela||[]).length));
   if(!L.length){$("#games").innerHTML='<div class="empty">Os resultados recentes chegam com a coleta ao vivo.</div>';$("#mando").innerHTML='<div class="empty">Fator casa, média de gols e artilharia aparecem aqui quando as APIs ao vivo responderem.</div>';return}
-  tabs($("#tabsJogos"),L.map(l=>l.liga),i=>{const l=L[i];const z=new Set((l.zebras||[]).map(j=>j.data+j.mandante));
-    $("#games").innerHTML=(l.jogos||[]).map(j=>`<div class="game ${z.has(j.data+j.mandante)?"z":""}"><span class="h">${esc(j.mandante)}</span><span class="sc">${j.gm}–${j.gv}</span><span>${esc(j.visitante)}</span></div>`).join("")||'<div class="empty">Sem jogos recentes.</div>';
+  tabs($("#tabsJogos"),L.map(l=>l.liga.split(" (")[0]),i=>{const l=L[i];const z=new Set((l.zebras||[]).map(j=>j.data+j.mandante));
+    $("#games").innerHTML=`<div style="margin-bottom:6px">${selo(l.situacao)}<span class="tag">${esc(l.fonte)}${l.temporada?" · "+esc(l.temporada):""}</span></div>`+(l.jogos||[]).map(j=>`<div class="game ${z.has(j.data+j.mandante)?"z":""}"><span class="h">${esc(j.mandante)}</span><span class="sc">${j.gm}–${j.gv}</span><span>${esc(j.visitante)}</span></div>`).join("")+((l.jogos||[]).length?"":'<div class="empty">Sem jogos recentes nesta fonte.</div>');
     const r=l.resumo_jogos;const art=l.artilharia||[];
     $("#mando").innerHTML=(r?`<div class="grid g3">
       <div class="tile"><div class="k">Vitória do mandante</div><div class="v">${fmt(r.vit_mandante*100,0)}%</div><div class="s">últimos ${r.n} jogos</div></div>
       <div class="tile"><div class="k">Empates</div><div class="v">${fmt(r.empates*100,0)}%</div><div class="s">${l.esporte==="futebol"?"":"—"}</div></div>
       <div class="tile"><div class="k">Média por jogo</div><div class="v">${fmt(r.media_pontos,1)}</div><div class="s">${l.esporte==="futebol"?"gols":"pontos"}</div></div></div>`:"")+
       (art.length?`<div style="margin-top:14px;font-weight:600">Artilharia</div><table><tr><th>Atleta</th><th>Time</th><th class="n">Gols</th></tr>${art.map(a=>`<tr><td>${esc(a.atleta)}</td><td>${esc(a.time)}</td><td class="n">${a.gols}</td></tr>`).join("")}</table>`:"")+
-      ((l.tabela||[]).length?`<div style="margin-top:14px;font-weight:600">Tabela</div><div class="scroll"><table><tr><th>#</th><th>Time</th>${l.tabela[0].pts!=null?'<th class="n">P</th><th class="n">J</th><th class="n">SG</th>':'<th class="n">V</th><th class="n">D</th>'}</tr>${l.tabela.slice(0,20).map((t,i)=>t.pts!=null?`<tr><td>${t.pos||i+1}</td><td>${esc(t.time)}</td><td class="n">${t.pts}</td><td class="n">${t.j}</td><td class="n">${sg(t.gp-t.gc,0)}</td></tr>`:`<tr><td>${i+1}</td><td>${esc(t.time)}</td><td class="n">${t.v}</td><td class="n">${t.d}</td></tr>`).join("")}</table></div>`:"");
-  });
+      ((l.tabela||[]).length?`<div style="margin-top:14px;font-weight:600">Tabela${l.tabela.length<=5?" (5 primeiros — limite da chave gratuita)":""}</div><div class="scroll"><table><tr><th>#</th><th>Time</th>${l.tabela[0].pts!=null?'<th class="n">P</th><th class="n">J</th><th class="n">SG</th>':'<th class="n">V</th><th class="n">D</th>'}</tr>${l.tabela.slice(0,20).map((t,i)=>t.pts!=null?`<tr><td>${t.pos||i+1}</td><td>${esc(t.time)}</td><td class="n">${t.pts}</td><td class="n">${t.j}</td><td class="n">${sg(t.gp-t.gc,0)}</td></tr>`:`<tr><td>${i+1}</td><td>${esc(t.time)}</td><td class="n">${t.v}</td><td class="n">${t.d}</td></tr>`).join("")}</table></div>`:"");
+  },L.map(l=>l.situacao==="andamento"));
 }
 
 /* ---------- fontes ---------- */
