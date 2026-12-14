@@ -37,11 +37,12 @@ jobs:
 
       - name: Coletar, analisar e gerar áudio
         env:
-          THESPORTSDB_KEY: ${{ secrets.THESPORTSDB_KEY }}
-          API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
-          BALLDONTLIE_KEY: ${{ secrets.BALLDONTLIE_KEY }}
-          API_FUTEBOL_KEY: ${{ secrets.API_FUTEBOL_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # aceita variações comuns de nome para cada segredo
+          THESPORTSDB_KEY: ${{ secrets.THESPORTSDB_KEY || secrets.THESPORTSDB_API_KEY || secrets.TSDB_KEY }}
+          API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY || secrets.APISPORTS_KEY || secrets.API_FOOTBALL_KEY }}
+          BALLDONTLIE_KEY: ${{ secrets.BALLDONTLIE_KEY || secrets.BALLDONTLIE_API_KEY || secrets.BALL_DONT_LIE_KEY || secrets.BDL_KEY }}
+          API_FUTEBOL_KEY: ${{ secrets.API_FUTEBOL_KEY || secrets.APIFUTEBOL_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_KEY }}
         run: |
           [ -z "$THESPORTSDB_KEY" ] && unset THESPORTSDB_KEY
           python scripts/atualizar.py
