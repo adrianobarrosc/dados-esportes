@@ -247,6 +247,11 @@ def coletar_thesportsdb():
 # --------------------------------------------------------------------------- #
 #  API-SPORTS (football v3 + basketball v1)
 # --------------------------------------------------------------------------- #
+# Premier, La Liga, Serie A, Bundesliga, Ligue 1, Champions, Europa, Conference, Brasileirão A/B,
+# Copa do Brasil, Libertadores, Sul-Americana, Portugal, Holanda, Argentina, MLS, Saudi Pro League
+LIGAS_PRINCIPAIS_AS = {39, 140, 135, 78, 61, 2, 3, 848, 71, 72, 73, 13, 11, 94, 88, 128, 253, 307}
+
+
 def coletar_apisports():
     key = os.getenv("API_SPORTS_KEY")
     if not key:
@@ -294,6 +299,8 @@ def coletar_apisports():
                 for f in js.get("response") or []:
                     if f["goals"]["home"] is None:
                         continue
+                    if f["league"]["id"] not in LIGAS_PRINCIPAIS_AS:
+                        continue  # só competições principais (evita sub-21, divisões menores)
                     nome = f["league"]["name"]
                     lg = por_liga.setdefault(nome, {"liga": f"{nome} (API-SPORTS · hoje)", "esporte": "futebol",
                                                     "fonte": "API-SPORTS", "temporada": str(f["league"]["season"]),
