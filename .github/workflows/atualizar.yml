@@ -1,0 +1,57 @@
+name: Atualizar dados e áudio
+
+on:
+  schedule:
+    # 8 atualizações por dia, a cada 3 h (horário de Brasília):
+    # 00:41, 03:41, 06:41, 09:41, 12:41, 15:41, 18:41, 21:41
+    - cron: "41 0,3,6,9,12,15,18,21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/atualizar.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependências
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q edge-tts
+
+      - name: Coletar, analisar e gerar áudio
+        env:
+          THESPORTSDB_KEY: ${{ secrets.THESPORTSDB_KEY }}
+          API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
+          BALLDONTLIE_KEY: ${{ secrets.BALLDONTLIE_KEY }}
+          API_FUTEBOL_KEY: ${{ secrets.API_FUTEBOL_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          [ -z "$THESPORTSDB_KEY" ] && unset THESPORTSDB_KEY
+          python scripts/atualizar.py
+
+      - name: Publicar
+        run: |
+          git config user.name "dados-esportes-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data audio
+          git diff --cached --quiet && echo "Sem mudanças" && exit 0
+          git commit -m "Atualização $(TZ=America/Sao_Paulo date +'%d/%m/%Y %H:%M')"
+          git pull --rebase -X ours origin main || true
+          git push
