@@ -1,0 +1,250 @@
+{
+ "tsdb_season_PL": {
+  "code": 200,
+  "chaves": [
+   "events"
+  ],
+  "n_events": 15,
+  "ex_events": "{\"idEvent\": \"2494000\", \"strEvent\": \"Arsenal vs Coventry City\", \"strEventAlternate\": \"Coventry City @ Arsenal\", \"strSeason\": \"2026-2027\", \"idLeague\": \"4328\", \"strLeague\": \"English Premier League\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png\", \"strSport\": \"Soccer\", \"strHomeTeam\": \"Arsenal\", \"strAwayTeam\": \"Coventry City\", \"idHomeTeam\": \"133604\", \"idAwayTeam\": \"133625\", \"intRound\": \"1\", \"intHomeScore\": \"3\", \"intAwayScore\": \"0\", \"strTimestamp\": \"2026-08-21T19:00:00\", \"dateEvent\": \"2026-08-21\", \"dateEventLocal\": \"2026-08-21\", \"strTime\": \"19:00:00\", \"strTimeLocal\": \"20:00:00\", \"strHomeTeamBadge\": \"https://r2.thesportsdb.com/images/media/team/badge/u"
+ },
+ "tsdb_past_PL": {
+  "code": 200,
+  "chaves": [
+   "events"
+  ],
+  "n_events": 1,
+  "ex_events": "{\"idEvent\": \"2494147\", \"idAPIfootball\": \"1557512\", \"strTimestamp\": \"2026-12-14T20:00:00\", \"strEvent\": \"Hull City vs Tottenham Hotspur\", \"strEventAlternate\": \"Tottenham Hotspur @ Hull City\", \"strFilename\": \"English Premier League 2026-12-14 Hull City vs Tottenham Hotspur\", \"strSport\": \"Soccer\", \"idLeague\": \"4328\", \"strLeague\": \"English Premier League\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png\", \"strSeason\": \"2026-2027\", \"strDescriptionEN\": \"\", \"strHomeTeam\": \"Hull City\", \"strAwayTeam\": \"Tottenham Hotspur\", \"intHomeScore\": \"2\", \"intHomeScoreExtra\": null, \"intAwayScoreExtra\": null, \"intRound\": \"15\", \"intAwayScore\": \"0\", \"intSpectators\": null, "
+ },
+ "tsdb_next_PL": {
+  "code": 200,
+  "chaves": [
+   "events"
+  ],
+  "n_events": 1,
+  "ex_events": "{\"idEvent\": \"2494156\", \"idAPIfootball\": \"1557519\", \"strTimestamp\": \"2026-12-19T12:30:00\", \"strEvent\": \"Brentford vs Newcastle United\", \"strEventAlternate\": \"Newcastle United @ Brentford\", \"strFilename\": \"English Premier League 2026-12-19 Brentford vs Newcastle United\", \"strSport\": \"Soccer\", \"idLeague\": \"4328\", \"strLeague\": \"English Premier League\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png\", \"strSeason\": \"2026-2027\", \"strDescriptionEN\": \"\", \"strHomeTeam\": \"Brentford\", \"strAwayTeam\": \"Newcastle United\", \"intHomeScore\": null, \"intHomeScoreExtra\": null, \"intAwayScoreExtra\": null, \"intRound\": \"16\", \"intAwayScore\": null, \"intSpectators\": null, \"s"
+ },
+ "tsdb_table_PL": {
+  "code": 200,
+  "chaves": [
+   "table"
+  ],
+  "n_table": 5,
+  "ex_table": "{\"idStanding\": \"10222961\", \"intRank\": \"1\", \"idTeam\": \"133604\", \"strTeam\": \"Arsenal\", \"strBadge\": \"https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png/tiny\", \"idLeague\": \"4328\", \"strLeague\": \"English Premier League\", \"strSeason\": \"2026-2027\", \"strGroup\": \"Premier League\", \"strForm\": \"WDDDD\", \"strDescription\": \"Promotion - Champions League (League phase)\", \"intPlayed\": \"15\", \"intWin\": \"10\", \"intLoss\": \"1\", \"intDraw\": \"4\", \"intGoalsFor\": \"25\", \"intGoalsAgainst\": \"12\", \"intGoalDifference\": \"13\", \"intPoints\": \"34\", \"dateUpdated\": \"2026-12-14 23:16:01\"}"
+ },
+ "tsdb_season_BR": {
+  "code": 200,
+  "chaves": [
+   "events"
+  ],
+  "n_events": 15,
+  "ex_events": "{\"idEvent\": \"2398191\", \"strEvent\": \"Atlético Mineiro vs Palmeiras\", \"strEventAlternate\": \"Palmeiras @ Atlético Mineiro\", \"strSeason\": \"2026\", \"idLeague\": \"4351\", \"strLeague\": \"Brazilian Serie A\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/lywv7t1766787179.png\", \"strSport\": \"Soccer\", \"strHomeTeam\": \"Atlético Mineiro\", \"strAwayTeam\": \"Palmeiras\", \"idHomeTeam\": \"134299\", \"idAwayTeam\": \"134465\", \"intRound\": \"1\", \"intHomeScore\": \"2\", \"intAwayScore\": \"2\", \"strTimestamp\": \"2026-01-28T22:00:00\", \"dateEvent\": \"2026-01-28\", \"dateEventLocal\": \"2026-01-28\", \"strTime\": \"22:00:00\", \"strTimeLocal\": \"19:00:00\", \"strHomeTeamBadge\": \"https://r2.thesportsdb.com/images/media/team/ba"
+ },
+ "tsdb_past_BR": {
+  "code": 200,
+  "chaves": [
+   "events"
+  ],
+  "n_events": 1,
+  "ex_events": "{\"idEvent\": \"2398570\", \"idAPIfootball\": \"1492489\", \"strTimestamp\": \"2026-12-03T00:30:00\", \"strEvent\": \"Vasco da Gama vs Vitória\", \"strEventAlternate\": \"Vitória @ Vasco da Gama\", \"strFilename\": \"Brazilian Serie A 2026-12-03 Vasco da Gama vs Vitória\", \"strSport\": \"Soccer\", \"idLeague\": \"4351\", \"strLeague\": \"Brazilian Serie A\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/lywv7t1766787179.png\", \"strSeason\": \"2026\", \"strDescriptionEN\": \"\", \"strHomeTeam\": \"Vasco da Gama\", \"strAwayTeam\": \"Vitória\", \"intHomeScore\": \"3\", \"intHomeScoreExtra\": null, \"intAwayScoreExtra\": null, \"intRound\": \"38\", \"intAwayScore\": \"0\", \"intSpectators\": null, \"strOfficial\": \"\", \"strWeather\": \"\", \"d"
+ },
+ "tsdb_next_BR": {
+  "code": 200,
+  "chaves": [
+   "events"
+  ]
+ },
+ "tsdb_table_BR": {
+  "code": 200,
+  "chaves": [
+   "table"
+  ],
+  "n_table": 5,
+  "ex_table": "{\"idStanding\": \"10199644\", \"intRank\": \"1\", \"idTeam\": \"134287\", \"strTeam\": \"Flamengo\", \"strBadge\": \"https://r2.thesportsdb.com/images/media/team/badge/syptwx1473538074.png/tiny\", \"idLeague\": \"4351\", \"strLeague\": \"Brazilian Serie A\", \"strSeason\": \"2026\", \"strGroup\": \"Serie A\", \"strForm\": \"DDDWW\", \"strDescription\": \"Promotion - Copa Libertadores (Group Stage)\", \"intPlayed\": \"38\", \"intWin\": \"24\", \"intLoss\": \"4\", \"intDraw\": \"10\", \"intGoalsFor\": \"76\", \"intGoalsAgainst\": \"33\", \"intGoalDifference\": \"43\", \"intPoints\": \"82\", \"dateUpdated\": \"2026-12-07 04:16:01\"}"
+ },
+ "tsdb_season_NBA": {
+  "code": 200,
+  "chaves": [
+   "events"
+  ],
+  "n_events": 15,
+  "ex_events": "{\"idEvent\": \"2601616\", \"strEvent\": \"Toronto Raptors vs Miami Heat\", \"strEventAlternate\": \"Miami Heat @ Toronto Raptors\", \"strSeason\": \"2026-2027\", \"idLeague\": \"4387\", \"strLeague\": \"NBA\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png\", \"strSport\": \"Basketball\", \"strHomeTeam\": \"Toronto Raptors\", \"strAwayTeam\": \"Miami Heat\", \"idHomeTeam\": \"134864\", \"idAwayTeam\": \"134882\", \"intRound\": \"500\", \"intHomeScore\": \"105\", \"intAwayScore\": \"129\", \"strTimestamp\": \"2026-10-03T23:00:00\", \"dateEvent\": \"2026-10-03\", \"dateEventLocal\": \"2026-10-03\", \"strTime\": \"23:00:00\", \"strTimeLocal\": \"19:00:00\", \"strHomeTeamBadge\": \"https://r2.thesportsdb.com/images/media/team/b"
+ },
+ "tsdb_past_NBA": {
+  "code": 200,
+  "chaves": [
+   "events"
+  ],
+  "n_events": 1,
+  "ex_events": "{\"idEvent\": \"2602003\", \"idAPIfootball\": \"519871\", \"strTimestamp\": \"2026-12-14T02:00:00\", \"strEvent\": \"Sacramento Kings vs New Orleans Pelicans\", \"strEventAlternate\": \"New Orleans Pelicans @ Sacramento Kings\", \"strFilename\": \"NBA 2026-12-14 Sacramento Kings vs New Orleans Pelicans\", \"strSport\": \"Basketball\", \"idLeague\": \"4387\", \"strLeague\": \"NBA\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png\", \"strSeason\": \"2026-2027\", \"strDescriptionEN\": \"\", \"strHomeTeam\": \"Sacramento Kings\", \"strAwayTeam\": \"New Orleans Pelicans\", \"intHomeScore\": \"110\", \"intHomeScoreExtra\": null, \"intAwayScoreExtra\": null, \"intRound\": \"0\", \"intAwayScore\": \"122\", \"intSpectators\""
+ },
+ "tsdb_next_NBA": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_table_NBA": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_season_UCL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_past_UCL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_next_UCL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_table_UCL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_season_NFL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_past_NFL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_next_NFL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_table_NFL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_round_PL16": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_round_BR38": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_day": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tsdb_teams_PL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "af_campeonatos": {
+  "code": 200,
+  "n": 3,
+  "ex": "{\"campeonato_id\": 10, \"nome\": \"Campeonato Brasileiro\", \"slug\": \"campeonato-brasileiro\", \"nome_popular\": \"Brasileirão\", \"edicao_atual\": {\"edicao_id\": 179, \"temporada\": \"2025\", \"nome\": \"Campeonato Brasileiro 2025\", \"nome_popular\": \"Brasileirão 2025\", \"slug\": \"campeonato-brasileiro-2025\"}, \"fase_atual\": {\"fase_id\": 768, \"nome\": \"Fase única\", \"slug\": \"fase-unica-campeonato-brasileiro-2025\", \"tipo\": \"pontos-corridos\", \"_link\": \"/v1/campeonatos/10/fases/768\"}, \"rodada_atual\": {\"nome\": \"38ª Rodada\", \"slug\": \"38a-rodada\", \"rodada\": 38, \"status\": \"encerrada\"}, \"status\": \"finalizado\", \"tipo\": \"Pontos Corridos\", \"logo\": \"https://cdn.api-futebol.com.br/campeonatos/logos/campeonato-brasileiro-serie-a-202",
+  "todos_curto": "[{\"campeonato_id\": 10, \"nome\": \"Campeonato Brasileiro\", \"status\": \"finalizado\", \"edicao_atual\": {\"edicao_id\": 179, \"temporada\": \"2025\", \"nome\": \"Campeonato Brasileiro 2025\", \"nome_popular\": \"Brasileirão 2025\", \"slug\": \"campeonato-brasileiro-2025\"}, \"fase_atual\": {\"fase_id\": 768, \"nome\": \"Fase única\", \"slug\": \"fase-unica-campeonato-brasileiro-2025\", \"tipo\": \"pontos-corridos\", \"_link\": \"/v1/campeonatos/10/fases/768\"}, \"rodada_atual\": {\"nome\": \"38ª Rodada\", \"slug\": \"38a-rodada\", \"rodada\": 38, \"status\": \"encerrada\"}, \"tipo\": \"Pontos Corridos\"}, {\"campeonato_id\": 2, \"nome\": \"Copa do Brasil\", \"status\": \"finalizado\", \"edicao_atual\": {\"edicao_id\": 173, \"temporada\": \"2025\", \"nome\": \"Copa do Brasil 2025\", \"nome_popular\": \"Copa do Brasil 2025\", \"slug\": \"copa-do-brasil-2025\"}, \"fase_atual\": {\"fase_id\": 764, \"nome\": \"Final\", \"slug\": \"final\", \"tipo\": \"mata-mata\", \"_link\": \"/v1/campeonatos/2/fases/764\"}, \"rodada_atual\": null, \"tipo\": \"Mata-Mata\"}, {\"campeonato_id\": 7, \"nome\": \"Copa Libertadores da América\", \"status\": \"finalizado\", \"edicao_atual\": {\"edicao_id\": 165, \"temporada\": \"2025\", \"nome\": \"Copa Libertadores da América 2025\", \"nome_popular\": \"Libertadores 2025\", \"slug\": \"taca-conmebol-libertadores-2025\"}, \"fase_atual\": {\"fase_id\": 730, \"nome\": \"Final\", \"slug\": \"final-libertadores-2025\", \"tipo\": \"mata-mata\", \"_link\": \"/v1/campeonatos/7/fases/730\"}, \"rodada_atual\": null, \"tipo\": \"Misto\"}]"
+ },
+ "af_camp10": {
+  "code": 200,
+  "chaves": [
+   "campeonato_id",
+   "nome",
+   "slug",
+   "nome_popular",
+   "edicao_atual",
+   "fase_atual",
+   "rodada_atual",
+   "status",
+   "tipo",
+   "logo",
+   "regiao",
+   "fases"
+  ],
+  "n_fases": 1,
+  "ex_fases": "{\"fase_id\": 768, \"edicao\": {\"edicao_id\": 179, \"temporada\": \"2025\", \"nome\": \"Campeonato Brasileiro 2025\", \"nome_popular\": \"Brasileirão 2025\", \"slug\": \"campeonato-brasileiro-2025\"}, \"nome\": \"Fase única\", \"slug\": \"fase-unica-campeonato-brasileiro-2025\", \"status\": \"finalizado\", \"decisivo\": false, \"eliminatorio\": false, \"ida_e_volta\": true, \"tipo\": \"pontos-corridos\", \"grupos\": [], \"chaves\": [], \"rodadas\": [], \"proxima_fase\": null, \"fase_anterior\": null, \"_link\": \"/v1/campeonatos/10/fases/768\"}"
+ },
+ "af_rodadas10": {
+  "code": 200,
+  "n": 38,
+  "ex": "{\"nome\": \"1ª Rodada\", \"slug\": \"1a-rodada\", \"rodada\": 1, \"status\": \"encerrada\", \"proxima_rodada\": {\"nome\": \"2ª Rodada\", \"slug\": \"2a-rodada\", \"rodada\": 2, \"status\": \"encerrada\"}, \"rodada_anterior\": null, \"_link\": \"/v1/campeonatos/10/rodadas/1\"}",
+  "todos_curto": "[{\"campeonato_id\": null, \"nome\": \"1ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"2ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"3ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"4ª Rodada\", \"status\": \"agendada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"5ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"6ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"7ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"8ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"9ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"10ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"11ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"12ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"13ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"14ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"15ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"16ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"17ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"18ª Rodada\", \"status\": \"encerrada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"19ª Rodada\", \"status\": \"agendada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"20ª Rodada\", \"status\": \"agendada\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": \"21ª Rodada\", \"stat"
+ },
+ "af_aovivo": {
+  "code": 200,
+  "n": 2,
+  "ex": "{\"partida_id\": 9999991, \"campeonato\": {\"campeonato_id\": 10, \"nome\": \"Campeonato Brasileiro\", \"slug\": \"campeonato-brasileiro\"}, \"placar\": \"Atlético-MG 1x0 Palmeiras\", \"time_mandante\": {\"time_id\": 30, \"nome_popular\": \"Atlético-MG\", \"sigla\": \"CAM\", \"escudo\": \"https://cdn.api-futebol.com.br/times/escudos/677fc73a35795.svg\"}, \"time_visitante\": {\"time_id\": 56, \"nome_popular\": \"Palmeiras\", \"sigla\": \"PAL\", \"escudo\": \"https://cdn.api-futebol.com.br/times/escudos/677fc746b0687.svg\"}, \"placar_mandante\": 1, \"placar_visitante\": 0, \"disputa_penalti\": false, \"status\": \"andamento\", \"cronometro\": 58, \"periodo\": \"segundo-tempo\", \"slug\": \"atletico-mg-palmeiras-27650\", \"data_realizacao\": \"28/01/2026\", \"hora_rea",
+  "todos_curto": "[{\"campeonato_id\": null, \"nome\": null, \"status\": \"andamento\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}, {\"campeonato_id\": null, \"nome\": null, \"status\": \"andamento\", \"edicao_atual\": null, \"fase_atual\": null, \"rodada_atual\": null, \"tipo\": null}]"
+ },
+ "as_status": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "n_parameters": 0,
+  "n_errors": 0,
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}"
+ },
+ "as_league71": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "n_errors": 0,
+  "results": "1",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 1,
+  "ex_response": "{\"league\": {\"id\": 71, \"name\": \"Serie A\", \"type\": \"League\", \"logo\": \"https://media.api-sports.io/football/leagues/71.png\"}, \"country\": {\"name\": \"Brazil\", \"code\": \"BR\", \"flag\": \"https://media.api-sports.io/flags/br.svg\"}, \"seasons\": [{\"year\": 2026, \"start\": \"2026-01-28\", \"end\": \"2026-12-03\", \"current\": true, \"coverage\": {\"fixtures\": {\"events\": true, \"lineups\": true, \"statistics_fixtures\": true, \"statistics_players\": true}, \"standings\": true, \"players\": true, \"top_scorers\": true, \"top_assists\": true, \"top_cards\": true, \"injuries\": true, \"predictions\": true, \"odds\": false}}]}"
+ },
+ "as_fixtures71_2026": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
+ },
+ "as_nba_status": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "n_parameters": 0,
+  "n_errors": 0,
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}"
+ },
+ "as_nba_games": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
+ },
+ "_bdl_presente": false
+}
