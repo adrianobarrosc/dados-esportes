@@ -4,7 +4,7 @@ Página de análises estatísticas de esporte no espírito *Moneyball*: expectat
 gols esperados (xG), zebras, fator casa e um **resumo em áudio de até 4 minutos** sobre o tópico mais
 interessante do momento.
 
-**Atualização:** 8 vezes por dia, a cada 3 horas (00:41, 03:41, 06:41, 09:41, 12:41, 15:41, 18:41, 21:41 – Brasília),
+**Atualização:** 8 vezes por dia, a cada 3 horas (00:41, 03:41, 06:41, 09:41, 12:41, 15:41, 18:41 e 21:41, horário de Brasília),
 pelo GitHub Actions (`.github/workflows/atualizar.yml`). Também roda sob demanda em *Actions → Atualizar dados e áudio → Run workflow*.
 
 ## O que a página publica
