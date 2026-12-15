@@ -165,13 +165,15 @@ def _cache():
         return {}
 
 
-def gemini_json(prompt, max_tokens=2048):
+def gemini_json(prompt, max_tokens=4096):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         return None
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6,
-                                            "maxOutputTokens": max_tokens}}).encode()
+                                            "maxOutputTokens": max_tokens,
+                                            # sem "raciocínio" interno: ele consome o limite de tokens e corta o JSON
+                                            "thinkingConfig": {"thinkingBudget": 0}}}).encode()
     for tentativa in range(2):
         try:
             req = urllib.request.Request(
@@ -179,7 +181,8 @@ def gemini_json(prompt, max_tokens=2048):
                 data=body, headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=120) as r:
                 js = json.loads(r.read())
-            txt = js["candidates"][0]["content"]["parts"][0]["text"]
+            txt = js["candidates"][0]["content"]["parts"][0]["text"].strip()
+            txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt)
             return json.loads(txt)
         except Exception as e:  # noqa: BLE001
             log("gemini", e)
