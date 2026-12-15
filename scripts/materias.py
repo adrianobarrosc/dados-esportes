@@ -218,8 +218,8 @@ def gemini_json(prompt, max_tokens=8192):
                     break  # modelo indisponível: tenta o próximo
                 if code == 400 and not pensar:
                     continue  # talvez o modelo não aceite thinkingConfig: tenta sem
-                if code == 429:
-                    time.sleep(30)
+                if code in (429, 500, 503):
+                    time.sleep(25)  # sobrecarga momentânea: espera e tenta de novo
                     continue
                 time.sleep(5)
                 break
@@ -227,11 +227,25 @@ def gemini_json(prompt, max_tokens=8192):
     return None
 
 
+GLOSSARIO = {
+    "dif": "pontos reais menos pontos esperados pelo saldo de gols",
+    "esperados": "pontos esperados, por regressão linear de pontos por jogo sobre saldo de gols por jogo na própria liga",
+    "r": "correlação de Pearson entre saldo de gols por jogo e pontos por jogo entre os times da liga (NÃO é R² nem "
+         "coeficiente de determinação; NÃO compara pontos reais com esperados)",
+    "apertados.saldo": "vitórias por um gol de diferença MENOS derrotas por um gol de diferença (NÃO é saldo de gols)",
+    "v1/d1": "vitórias/derrotas por exatamente um gol de diferença",
+    "ppg / ppg5": "pontos por jogo na temporada / nos últimos 5 jogos",
+    "forma": "sequência de resultados (V vitória, E empate, D derrota), do mais antigo ao mais recente",
+    "sg": "saldo de gols", "j": "jogos", "pts": "pontos",
+}
+
 REGRAS = (
     "Escreva em português do Brasil, tom de jornalismo de dados (como FiveThirtyEight ou The Athletic), "
     "para um leitor fã de Moneyball. Use SOMENTE os números do JSON; não invente nomes, datas nem estatísticas. "
     "Sem emojis, sem markdown, sem clichês. Explique o que o número significa e qual a leitura estatística "
-    "(amostra, regressão à média, processo x resultado). Números com vírgula decimal."
+    "(amostra, regressão à média, processo x resultado). Números com vírgula decimal. "
+    "Respeite o GLOSSÁRIO ao interpretar os campos. Nas matérias de liga NÃO há dados de xG, chutes ou posse: "
+    "não mencione essas métricas nelas. Não chame correlação de 'coeficiente de determinação'."
 )
 
 
@@ -241,7 +255,8 @@ def escrever(chave, fatos, instrucao, fallback):
     h = hashlib.sha1(json.dumps([chave, fatos, instrucao], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
     if cache.get(chave, {}).get("hash") == h:
         return cache[chave]["texto"], cache[chave].get("motor", "modelo")
-    out = gemini_json(f"{REGRAS}\n\n{instrucao}\n\nDADOS (JSON):\n{json.dumps(fatos, ensure_ascii=False)[:14000]}")
+    out = gemini_json(f"{REGRAS}\n\nGLOSSÁRIO: {json.dumps(GLOSSARIO, ensure_ascii=False)}\n\n{instrucao}\n\n"
+                      f"DADOS (JSON):\n{json.dumps(fatos, ensure_ascii=False)[:14000]}")
     ok = (isinstance(out, dict) and out.get("titulo") and isinstance(out.get("paragrafos"), list)
           and 2 <= len(out["paragrafos"]) <= 8)
     if ok:
