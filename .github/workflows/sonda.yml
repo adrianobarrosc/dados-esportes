@@ -19,7 +19,7 @@ jobs:
       - env:
           THESPORTSDB_KEY: ${{ secrets.THESPORTSDB_KEY || secrets.THESPORTSDB_API_KEY || secrets.TSDB_KEY }}
           API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY || secrets.APISPORTS_KEY || secrets.API_FOOTBALL_KEY }}
-          BALLDONTLIE_KEY: ${{ secrets.BALLDONTLIE_KEY || secrets.BALLDONTLIE_API_KEY || secrets.BALL_DONT_LIE_KEY || secrets.BDL_KEY }}
+          BALLDONTLIE_KEY: ${{ secrets.API_BALLDONTLIE_KEY || secrets.BALLDONTLIE_KEY || secrets.BALLDONTLIE_API_KEY || secrets.BALL_DONT_LIE_KEY || secrets.BDL_KEY }}
           API_FUTEBOL_KEY: ${{ secrets.API_FUTEBOL_KEY || secrets.APIFUTEBOL_KEY }}
         run: python scripts/sonda.py
       - run: |

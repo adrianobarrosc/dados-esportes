@@ -61,44 +61,34 @@ def scoreboard(nome, url):
     out[nome] = info
 
 
-# Ligas americanas: classificação (vitórias, derrotas, pontos pró e contra)
-for nome, sp, lg in (("nfl", "football", "nfl"), ("nba", "basketball", "nba"),
-                     ("mlb", "baseball", "mlb"), ("nhl", "hockey", "nhl")):
-    standings(f"espn_tab_{nome}", f"{E}/v2/sports/{sp}/{lg}/standings")
-    time.sleep(1)
-standings("espn_tab_mlb2026", f"{E}/v2/sports/baseball/mlb/standings?season=2026")
+def stats(nome, url):
+    js = get(nome, url)
+    if js is None:
+        return
+    ents = []
+    for g in js.get("children") or [js]:
+        for sub in g.get("children") or [g]:
+            ents += (sub.get("standings") or {}).get("entries") or []
+    out[nome] = {"n": len(ents), "stats": ents and {s.get("name"): s.get("value") for s in ents[0].get("stats", [])},
+                 "team_keys": ents and list(ents[0]["team"].keys())}
 
-# Futebol: temporada inteira numa chamada
-for nome, lg, d in (("ucl", "uefa.champions", "20260801-20261231"), ("uel", "uefa.europa", "20260801-20261231"),
-                    ("uecl", "uefa.europa.conf", "20260801-20261231"), ("serieb", "bra.2", "20260301-20261231"),
-                    ("amistosos", "fifa.friendly", "20260801-20261231"), ("nations", "uefa.nations", "20260801-20261231"),
-                    ("conmebol_elim", "fifa.worldq.conmebol", "20260801-20261231"),
-                    ("uefa_elim", "fifa.worldq.uefa", "20260801-20261231")):
-    scoreboard(f"espn_jogos_{nome}", f"{E}/site/v2/sports/soccer/{lg}/scoreboard?dates={d}&limit=1000")
-    time.sleep(1)
-standings("espn_tab_ucl", f"{E}/v2/sports/soccer/uefa.champions/standings")
-standings("espn_tab_serieb", f"{E}/v2/sports/soccer/bra.2/standings")
-scoreboard("espn_jogos_nfl", f"{E}/site/v2/sports/football/nfl/scoreboard?dates=20260901-20261231&limit=1000")
-scoreboard("espn_jogos_nhl", f"{E}/site/v2/sports/hockey/nhl/scoreboard?dates=20261201-20261214&limit=1000")
 
-# F1: Jolpica (sucessora da Ergast)
-J = "https://api.jolpi.ca/ergast/f1"
-js = get("f1_pilotos", f"{J}/2026/driverStandings.json")
+for lg in ("baseball/mlb", "hockey/nhl", "football/nfl", "soccer/uefa.europa", "soccer/uefa.europa.conf"):
+    stats("tab_" + lg.split("/")[1], f"{E}/v2/sports/{lg}/standings")
+    time.sleep(1)
+for nome, url in (("sb_dia", "soccer/fifa.friendly/scoreboard?dates=20261117"),
+                  ("sb_semana", "soccer/uefa.nations/scoreboard?dates=20261110-20261118"),
+                  ("sb_mes", "soccer/fifa.friendly/scoreboard?dates=20261101-20261130"),
+                  ("sb_ucl_sem_limite", "soccer/uefa.champions/scoreboard?dates=20261201-20261212"),
+                  ("sb_all_intl", "soccer/all/scoreboard?dates=20261117"),
+                  ("sb_nfl_semana", "football/nfl/scoreboard?week=14&seasontype=2"),
+                  ("sb_nhl_dia", "hockey/nhl/scoreboard?dates=20261213")):
+    scoreboard(nome, f"{E}/site/v2/sports/{url}")
+    time.sleep(1)
+js = get("f1_calendario", "https://api.jolpi.ca/ergast/f1/2026.json")
 if js:
-    L = js["MRData"]["StandingsTable"]["StandingsLists"]
-    out["f1_pilotos"] = {"n_listas": len(L), "rodada": L and L[0].get("round"),
-                         "top3": L and [(d["Driver"]["familyName"], d["points"], d["wins"]) for d in L[0]["DriverStandings"][:3]]}
-time.sleep(1)
-js = get("f1_resultados", f"{J}/2026/results.json?limit=100")
-if js:
-    M = js["MRData"]
-    R = M["RaceTable"]["Races"]
-    out["f1_resultados"] = {"total": M.get("total"), "n_corridas_pagina": len(R),
-                            "ex": R and {"corrida": R[0]["raceName"], "res0": {k: R[0]["Results"][0].get(k) for k in ("position", "grid", "points", "status")}}}
-time.sleep(1)
-js = get("f1_quali", f"{J}/2026/qualifying.json?limit=5")
-if js:
-    out["f1_quali"] = {"total": js["MRData"].get("total")}
+    R = js["MRData"]["RaceTable"]["Races"]
+    out["f1_calendario"] = {"n": len(R), "ultima": R and [R[-1]["raceName"], R[-1]["date"]]}
 
 # BALLDONTLIE (se a chave chegar)
 b = os.getenv("BALLDONTLIE_KEY")
