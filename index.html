@@ -51,6 +51,12 @@ article.hero{padding-top:30px}
 .tag.fim{color:#a9adb2}
 .tag.top{background:var(--accent);color:#141414;border-color:var(--accent)}
 .tag.nova{color:var(--accent);border-color:var(--accent)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.rj{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.rd{font:500 10.5px var(--mono);color:var(--text-secondary);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl{display:flex;justify-content:space-between;gap:8px;color:var(--text-secondary)}.rl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl.w{color:var(--text-primary);font-weight:600}.rl b{font-family:var(--mono)}
+.rg{margin-top:5px;font-size:11.5px;color:var(--text-secondary);line-height:1.35}
 article h2{font:600 clamp(26px,3.6vw,40px)/1.1 var(--disp);letter-spacing:.005em;margin:0 0 10px;max-width:26ch}
 article.hero h2{font-size:clamp(30px,4.6vw,52px)}
 .fina{font:400 19px/1.45 var(--serif);color:#c4c6c9;margin:0 0 22px;max-width:62ch;font-style:italic}
@@ -219,11 +225,12 @@ const FIG={
 };
 function figura(tipo,m,L,compacto){
   const f=document.createElement("figure");const B=/^barras\d$/.test(tipo)?(m.barras||[])[+tipo.slice(6)]:null;
-  const spec=B?{t:()=>B.titulo,s:()=>B.sub}:FIG[tipo]||{t:()=>tipo,s:()=>""};
+  const RS=tipo==="resultados"?m.resultados:null;
+  const spec=B?{t:()=>B.titulo,s:()=>B.sub}:RS?{t:()=>RS.titulo,s:()=>RS.sub}:FIG[tipo]||{t:()=>tipo,s:()=>""};
   f.innerHTML=`<p class="ft">${esc(spec.t(m,L||{}))}</p><p class="fs">${esc(spec.s(L||{}))}</p>`;
   const box=document.createElement("div");f.appendChild(box);
   try{
-    if(B){gBarras(box,B.rows,compacto,B.casas??1)}else
+    if(B){gBarras(box,B.rows,compacto,B.casas??1)}else if(RS){gResultados(box,RS.jogos)}else
     ({corrida:()=>gCorrida(box,L),
       sorte:()=>gBarras(box,L.sorte.map(s=>({n:s.time,v:s.dif,tip:`<b>${esc(s.time)}</b><br>${s.pts} pontos · esperados ${fmt(s.esperados)}<br><span class="m">Saldo ${s.gp}–${s.gc} em ${s.j} jogos</span>`})),compacto),
       momento:()=>gMomento(box,L),
@@ -231,7 +238,7 @@ function figura(tipo,m,L,compacto){
       quadrante:()=>gQuadrante(box,L),placares:()=>gPlacares(box,L),mando:()=>gMando(box,L),dominio:()=>gDominio(box,D.rodada),
       sorte_nba:()=>gBarras(box,D.nba.sorte.map(s=>({n:s.time,v:s.dif,tip:`<b>${esc(s.time)}</b><br>${s.v}V ${s.d}D · esperadas ${fmt(s.esperadas)}<br><span class="m">${s.pf} pró · ${s.pa} contra</span>`})),compacto)}[tipo]||(()=>{}))();
   }catch(e){console.error(tipo,e);box.innerHTML='<p class="empty">Gráfico indisponível nesta coleta.</p>'}
-  const cap=document.createElement("figcaption");cap.textContent=tipo==="dominio"?"Fonte: API-SPORTS":tipo==="sorte_nba"?"Fonte: BALLDONTLIE":(B||m.tipo!=="liga")?`Fonte: ${m.fonte}`:`Fonte: TheSportsDB · ${L?L.liga+" "+L.temporada:""}`;f.appendChild(cap);
+  const cap=document.createElement("figcaption");cap.textContent=tipo==="dominio"?"Fonte: API-SPORTS":tipo==="sorte_nba"?"Fonte: BALLDONTLIE":RS?"Fonte: ESPN (placares)":(B||m.tipo!=="liga")?`Fonte: ${m.fonte}`:`Fonte: TheSportsDB · ${L?L.liga+" "+L.temporada:""}`;f.appendChild(cap);
   return f;
 }
 
@@ -256,6 +263,12 @@ function gCorrida(box,L){
     showTip(e,`<b>Rodada ${i+1}</b><br>`+C.times.map((t,k)=>({t,k,v:C.pontos[t][i]})).sort((a,b)=>b.v-a.v).map(o=>`<span style="color:${SER[o.k]}">■</span> ${esc(short(o.t))}: ${o.v}`).join("<br>"))});
   ov.addEventListener("mouseleave",()=>{cross.setAttribute("opacity",0);hideTip()});
   box.appendChild(s);
+}
+function gResultados(box,jogos){
+  const dm=d=>d?d.slice(8,10)+"/"+d.slice(5,7):"";
+  box.innerHTML=`<div class="res">${(jogos||[]).map(g=>{const vm=g.gm>g.gv,vv=g.gv>g.gm;return `<div class="rj"><div class="rd">${dm(g.data)}${g.nota?` · ${esc(g.nota)}`:""}</div>
+    <div class="rl${vm?" w":""}"><span>${esc(g.mandante)}</span><b>${g.gm}</b></div><div class="rl${vv?" w":""}"><span>${esc(g.visitante)}</span><b>${g.gv}</b></div>
+    ${g.gols&&g.gols.length?`<div class="rg">⚽ ${g.gols.map(esc).join(", ")}</div>`:""}</div>`}).join("")}</div>`;
 }
 function gBarras(box,rows,compacto,casas=1){
   rows=[...rows].sort((a,b)=>b.v-a.v);const corte=compacto&&rows.length>12;if(corte)rows=rows.slice(0,6).concat(rows.slice(-6));

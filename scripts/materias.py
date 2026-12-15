@@ -11,10 +11,20 @@ import re
 import time
 import urllib.request
 
+from html import escape as _esc
+
 from base import CACHE, TODAY, br, log
 
 TEXTOS = CACHE / "textos.json"
 GEMINI_STATUS = {"ok": 0, "falhas": 0, "erro": None, "modelo": None}
+
+
+def _dia(iso):
+    return f"{iso[8:10]}/{iso[5:7]}" if len(iso or "") >= 10 else iso
+
+
+def _barras(titulo, sub, rows, casas=1):
+    return {"titulo": titulo, "sub": sub, "casas": casas, "rows": rows}
 
 
 def pl(n, sing, plur):
@@ -240,13 +250,91 @@ GLOSSARIO = {
 }
 
 REGRAS = (
-    "Escreva em português do Brasil, tom de jornalismo de dados (como FiveThirtyEight ou The Athletic), "
-    "para um leitor fã de Moneyball. Use SOMENTE os números do JSON; não invente nomes, datas nem estatísticas. "
-    "Sem emojis, sem markdown, sem clichês. Explique o que o número significa e qual a leitura estatística "
-    "(amostra, regressão à média, processo x resultado). Números com vírgula decimal. "
+    "Escreva em português do Brasil, tom de jornalismo de dados (como FiveThirtyEight ou The Athletic). "
+    "A PAUTA é o que há de mais recente e relevante nos dados: resultados e atuações dos últimos dias ('recentes'), "
+    "mudanças na liderança, sequências, recordes, zebras. Comece pela notícia, com números. O espírito Moneyball "
+    "(processo x resultado, amostra, regressão à média) é o NORTE da análise, não o tema obrigatório: use-o quando "
+    "ajudar a explicar o que aconteceu. Use SOMENTE os números do JSON; não invente nomes, datas nem estatísticas. "
+    "Sem emojis, sem markdown, sem clichês. Números com vírgula decimal; datas como dia/mês. "
     "Respeite o GLOSSÁRIO ao interpretar os campos. Nas matérias de liga NÃO há dados de xG, chutes ou posse: "
     "não mencione essas métricas nelas. Não chame correlação de 'coeficiente de determinação'."
 )
+
+
+# --------------------------------------------------------------------------- #
+#  Recentes: o que aconteceu nos últimos dias vira pauta, gráfico e áudio
+# --------------------------------------------------------------------------- #
+INSTR_NOTICIA = (
+    "Se houver 'recentes' com jogos dos últimos dias, a matéria É sobre eles: abra com o fato mais relevante do "
+    "período (resultado decisivo, goleada, zebra, atuação individual, artilheiro, sequência) e use a temporada como "
+    "contexto. Se não houver jogos recentes, faça o balanço da temporada. "
+)
+
+
+def fatos_recentes(R):
+    if not R:
+        return None
+    return {k: R[k] for k in ("periodo", "n", "media", "maior_vitoria", "mais_gols", "zebras", "artilheiros",
+                              "dias_desde_ultimo")} | {
+        "ultimos_jogos": R["ultimos"][:10],
+        "atuacoes": {c: [{k: x[k] for k in ("atleta", "time", "texto", "valor", "jogo")} for x in v[:4]]
+                     for c, v in list(R["atuacoes"].items())[:4]}}
+
+
+def _jogo_txt(g):
+    return f"{g['mandante']} {g['gm']} x {g['gv']} {g['visitante']}"
+
+
+def paragrafos_recentes(R):
+    """Versão sem IA: dois parágrafos sobre os últimos dias."""
+    if not R or R["dias_desde_ultimo"] > 10:
+        return []
+    quando = (f"Em {_dia(R['periodo'][0])}" if R["periodo"][0] == R["periodo"][1]
+              else f"Entre {_dia(R['periodo'][0])} e {_dia(R['periodo'][1])}")
+    p = [f"{quando} foram {pl(R['n'], 'jogo', 'jogos')}, "
+         f"com média de {br(R['media'], 1)} {'gols' if R['tipo'] == 'futebol' else 'pontos'} por partida. "
+         f"A maior vitória foi {_jogo_txt(R['maior_vitoria'])}."]
+    extra = []
+    if R["zebras"]:
+        z = R["zebras"][0]
+        extra.append(f"A zebra do período: {z['vencedor']}, {z['pos_vencedor']}º colocado, venceu o "
+                     f"{z['pos_perdedor']}º ({_jogo_txt(z)}).")
+    if R["artilheiros"]:
+        a = R["artilheiros"][0]
+        extra.append(f"{a['atleta']} ({a['time']}) marcou {pl(a['gols'], 'gol', 'gols')} no período.")
+    for cat, v in list(R["atuacoes"].items())[:1]:
+        x = v[0]
+        extra.append(f"A maior marca individual em {cat} foi de {x['atleta']} ({x['time']}): {x['texto']}, em {x['jogo']}.")
+    if extra:
+        p.append(" ".join(extra))
+    return p
+
+
+def enriquecer(m, R):
+    """Acrescenta à matéria os gráficos dos últimos dias e um número-chave."""
+    if not R or R["dias_desde_ultimo"] > 10:
+        return m
+    sub = _dia(R["periodo"][1]) if R["periodo"][0] == R["periodo"][1] else f"{_dia(R['periodo'][0])} a {_dia(R['periodo'][1])}"
+    m["resultados"] = {"titulo": "Resultados recentes", "sub": sub + " · vencedor em destaque",
+                       "jogos": R["ultimos"][:12]}
+    m.setdefault("barras", [])
+    if R["artilheiros"]:
+        rows = [{"n": a["atleta"], "v": a["gols"], "tip": f"<b>{_esc(a['atleta'])}</b><br>{_esc(a['time'] or '')}"} for a in R["artilheiros"]]
+        m["barras"].append(_barras("Quem marcou nos últimos dias", f"Gols por jogador, {R['dias']} dias", rows, 0))
+    else:
+        cat, v = max(R["atuacoes"].items(), key=lambda kv: len(kv[1]), default=(None, None))
+        if cat:
+            rows = [{"n": x["atleta"], "v": x["valor"], "tip": f"<b>{_esc(x['atleta'])}</b> ({_esc(x['time'] or '')})<br>{_esc(x['texto'] or '')}<br><span class=\"m\">{_esc(x['jogo'])} · {_dia(x['data'])}</span>"} for x in v]
+            m["barras"].append(_barras(f"Maiores marcas: {cat}", f"Melhor atuação individual por jogo, últimos {R['dias']} dias", rows, 0))
+    k = len(m["barras"]) - 1
+    graf = [g for g in m["graficos"] if g != "numeros"]
+    m["graficos"] = (["resultados"] + ([f"barras{k}"] if k >= 0 and f"barras{k}" not in graf else []) + graf)[:5]
+    mv = R["maior_vitoria"]
+    m["numeros"] = [{"rotulo": "Maior vitória recente", "valor": f"{mv['gm']}–{mv['gv']}",
+                     "detalhe": f"{mv['mandante']} x {mv['visitante']}"}] + (m.get("numeros") or [])[:3]
+    if R["dias_desde_ultimo"] <= 3:
+        m["score"] = round(m.get("score", 1) * 1.5, 3)
+    return m
 
 
 def escrever(chave, fatos, instrucao, fallback):
@@ -276,13 +364,13 @@ INSTR_LIGA = (
     "Escreva uma matéria analítica sobre a competição descrita. O ângulo principal está em 'angulo' e seus fatos em "
     "'fatos_principais'; use também 'outros_angulos' quando enriquecerem a análise (no máximo dois). "
     "Devolva JSON: {\"titulo\": até 80 caracteres, afirmativo e específico; \"linha_fina\": uma frase de até 140 "
-    "caracteres; \"paragrafos\": 4 a 5 parágrafos, total de 250 a 380 palavras}. O primeiro parágrafo traz o fato "
-    "principal com números; o segundo explica o método; o terceiro traz a leitura Moneyball (o que é sinal e o que é "
-    "ruído); o último aponta o que observar nas próximas rodadas (ou, se a temporada acabou, para a próxima)."
+    "caracteres; \"paragrafos\": 4 a 5 parágrafos, total de 250 a 380 palavras}. O primeiro parágrafo traz a notícia "
+    "com números; os seguintes dão contexto da temporada e, quando ajudar, a leitura de processo x resultado; o último "
+    "aponta o que observar nas próximas rodadas (ou, se a temporada acabou, para a próxima)."
 )
 
 
-def materia_liga(L, comparacao=None, usados=None):
+def materia_liga(L, comparacao=None, usados=None, R=None):
     """`usados` conta ângulos já escolhidos por outras matérias: penaliza repetição para variar a página."""
     usados = usados if usados is not None else {}
     A = angulos_liga(L)
@@ -299,19 +387,21 @@ def materia_liga(L, comparacao=None, usados=None):
         graficos.append("quadrante")
     base = {"competicao": f"{L['liga']} ({L['pais']}) {L['temporada']}", "situacao": L["situacao"],
             "rodada": L["rodada"], "rodadas": L["rodadas"], "angulo": ang, "fatos_principais": fatos,
-            "outros_angulos": {a[0]: a[2] for a in A[1:4]}, "comparacao_edicao_anterior": comparacao}
+            "outros_angulos": {a[0]: a[2] for a in A[1:4]}, "comparacao_edicao_anterior": comparacao,
+            "recentes": fatos_recentes(R)}
     fb = texto_modelo(L, ang, fatos, comparacao)
     if len(A) > 1:  # sem IA, acrescenta o segundo ângulo para dar corpo ao texto
         extra = texto_modelo(L, A[1][0], A[1][2])["paragrafos"][:-1]
         fb["paragrafos"] = fb["paragrafos"][:-1] + extra + fb["paragrafos"][-1:]
-    texto, motor = escrever(L["id"], base, INSTR_LIGA, fb)
-    return {
+    fb["paragrafos"] = paragrafos_recentes(R) + fb["paragrafos"]
+    texto, motor = escrever(L["id"], base, INSTR_NOTICIA + INSTR_LIGA, fb)
+    return enriquecer({
         "id": L["id"], "tipo": "liga", "kicker": f"{L['liga']} · {L['pais']}", "temporada": L["temporada"],
         "situacao": L["situacao"], "angulo": ang, "forca": round(forca, 3),
         "score": round(forca * (1.35 if L["situacao"] == "andamento" else 1.0), 3),
         "texto": texto, "motor_texto": motor, "numeros": numeros_chave(L), "graficos": graficos, "liga": L["id"],
         "fatos": fatos, "fonte": "TheSportsDB (rodadas completas da temporada)",
-    }
+    }, R)
 
 
 INSTR_RODADA = (
@@ -353,15 +443,16 @@ def materia_rodada(R):
 
 
 INSTR_NBA = (
-    "Escreva uma matéria sobre a NBA na temporada atual usando a expectativa pitagórica (expoente 13,91): vitórias "
-    "reais x vitórias esperadas pelos pontos marcados e sofridos. Devolva JSON: {\"titulo\", \"linha_fina\", "
+    "Escreva uma matéria sobre a NBA. Como contexto de temporada há a expectativa pitagórica (expoente 13,91): "
+    "vitórias reais x esperadas pelos pontos marcados e sofridos; use-a quando ajudar a explicar a notícia. Devolva JSON: {\"titulo\", \"linha_fina\", "
     "\"paragrafos\": 3 a 4 parágrafos, 220 a 330 palavras}."
 )
 
 
-def materia_nba(N):
+def materia_nba(N, R=None):
     s = N["sorte"]
-    fatos = {"temporada": N["temporada"], "acima": s[:3], "abaixo": s[-3:], "jogos": N["n_jogos"]}
+    fatos = {"temporada": N["temporada"], "acima": s[:3], "abaixo": s[-3:], "jogos": N["n_jogos"],
+             "recentes": fatos_recentes(R)}
     fb = {"titulo": f"{s[0]['time']} tem {br(s[0]['dif'], 1)} vitórias a mais que o esperado",
           "linha_fina": f"NBA {N['temporada']}: expectativa pitagórica",
           "paragrafos": [f"Com {N['n_jogos']} jogos disputados, {s[0]['time']} tem {s[0]['v']} vitórias, mas os pontos "
@@ -369,35 +460,41 @@ def materia_nba(N):
                          f"{br(abs(s[-1]['dif']), 1)} vitórias abaixo do esperado.",
                          "A expectativa pitagórica nasceu no beisebol e funciona ainda melhor no basquete, onde o "
                          "número de pontos por jogo é alto e a sorte pesa menos em cada partida."]}
-    texto, motor = escrever("nba", fatos, INSTR_NBA, fb)
-    return {"id": "nba", "tipo": "nba", "kicker": "NBA · BALLDONTLIE", "temporada": N["temporada"],
+    fb["paragrafos"] = paragrafos_recentes(R) + fb["paragrafos"]
+    texto, motor = escrever("nba", fatos, INSTR_NOTICIA + INSTR_NBA, fb)
+    return enriquecer({"id": "nba", "tipo": "nba", "kicker": "NBA · BALLDONTLIE", "temporada": N["temporada"],
             "situacao": "andamento", "angulo": "sorte", "forca": abs(s[0]["dif"]) / 3,
             "score": abs(s[0]["dif"]) / 3 * 1.35, "texto": texto, "motor_texto": motor, "graficos": ["sorte_nba"],
             "numeros": [{"rotulo": "Jogos", "valor": str(N["n_jogos"]), "detalhe": "temporada atual"},
                         {"rotulo": "Mais acima", "valor": s[0]["time"], "detalhe": f"+{br(s[0]['dif'], 1)} V"},
                         {"rotulo": "Mais abaixo", "valor": s[-1]["time"], "detalhe": f"{br(s[-1]['dif'], 1)} V"}],
-            "fonte": "BALLDONTLIE"}
+            "fonte": "BALLDONTLIE" + (" · placares e líderes: ESPN" if R else "")}, R)
 
 
 # --------------------------------------------------------------------------- #
 #  Roteiro do áudio (≤ 4 min)
 # --------------------------------------------------------------------------- #
-LIMITE_PALAVRAS = 520
+LIMITE_PALAVRAS = 600
 
 
 def roteiro(top, outras):
-    fatos = {"materia": top["texto"], "numeros": top.get("numeros"), "competicao": top["kicker"],
-             "temporada": top["temporada"], "situacao": top["situacao"],
-             "outras_manchetes": [o["texto"]["titulo"] for o in outras[:3]]}
-    instr = ("Transforme a matéria em roteiro de podcast de até 480 palavras, para ser lido em voz alta. Comece com "
-             "'Olá, Adriano. Aqui é o Dados e Esportes.' Explique o tema principal com os números, faça a ponte com "
-             "Moneyball sem clichê, cite em uma frase cada uma das outras manchetes e encerre em uma frase. "
-             "Escreva números de forma fácil de ouvir. Devolva JSON: {\"titulo\": \"...\", \"paragrafos\": [...]}.")
-    p = ["Olá, Adriano. Aqui é o Dados e Esportes, com o tema mais quente das competições em andamento."]
-    p += top["texto"]["paragrafos"]
-    if outras:
-        p.append("Também na página: " + " ".join(o["texto"]["titulo"] + "." for o in outras[:3]))
-    p.append("Ganhar é o que aparece na tabela; o processo é o que se repete. Até a próxima atualização.")
+    """Boletim: o assunto principal em profundidade e notas rápidas das outras novidades (cada uma com um número)."""
+    notas = [o for o in outras if o.get("nova")][:5] or outras[:3]
+    fatos = {"principal": {"competicao": top["kicker"], "materia": top["texto"], "numeros": top.get("numeros")},
+             "notas": [{"competicao": o["kicker"].split(" · ")[0], "titulo": o["texto"]["titulo"],
+                        "linha_fina": o["texto"].get("linha_fina"), "primeiro_paragrafo": (o["texto"]["paragrafos"] or [""])[0]}
+                       for o in notas]}
+    instr = ("Transforme o material em um boletim de áudio de 420 a 560 palavras, para ser lido em voz alta. Comece com "
+             "'Olá, Adriano. Aqui é o Dados e Esportes.' Conte primeiro a notícia principal com seus números e o "
+             "contexto; depois dê uma nota rápida (duas frases, com pelo menos um número) para cada item de 'notas', "
+             "dizendo a competição. Use a leitura de processo x resultado só onde ajudar. Encerre em uma frase. "
+             "Escreva números e porcentagens como se fala ('sessenta por cento', não '0,6'); datas como 'dia 13'. "
+             "Devolva JSON: {\"titulo\": \"...\", \"paragrafos\": [...]}.")
+    p = ["Olá, Adriano. Aqui é o Dados e Esportes, com as novidades das competições."]
+    p += top["texto"]["paragrafos"][:4]
+    for o in notas:
+        p.append(f"{o['kicker'].split(' · ')[0]}: {o['texto']['titulo']}.")
+    p.append("Esses foram os destaques desta atualização. Até a próxima.")
     fb = {"titulo": top["texto"]["titulo"], "paragrafos": p}
     t, _ = escrever("roteiro", fatos, instr, fb)
     txt = "\n\n".join(t["paragrafos"])
@@ -419,30 +516,25 @@ def falado(txt):
 #  Competições novas: tabelas da ESPN, ligas americanas, seleções e F1
 #  Os gráficos dessas matérias vêm prontos em m["barras"] (lista de {titulo, sub, rows, casas}).
 # --------------------------------------------------------------------------- #
-from html import escape as _esc  # noqa: E402
-
-
-def _barras(titulo, sub, rows, casas=1):
-    return {"titulo": titulo, "sub": sub, "casas": casas, "rows": rows}
 
 
 INSTR_TABELA = (
     "Escreva uma matéria analítica sobre a competição descrita, a partir da classificação (pontos, vitórias, empates, "
     "derrotas, gols pró e contra). Não há dados rodada a rodada nem de chutes. Use 'sorte' (pontos reais menos os "
-    "esperados pelo saldo de gols) para separar processo de resultado. Devolva JSON: {\"titulo\": até 80 caracteres, "
+    "esperados pelo saldo de gols) como contexto. Devolva JSON: {\"titulo\": até 80 caracteres, "
     "afirmativo e específico; \"linha_fina\": até 140 caracteres; \"paragrafos\": 3 a 5 parágrafos, 220 a 340 palavras}. "
     "Se a fase acabou, faça o balanço; se não, diga o que observar nos próximos jogos."
 )
 
 
-def materia_tabela(L):
+def materia_tabela(L, R=None):
     s, T = L["sorte"], L["tabela"]
     nome = f"{L['liga']} {L['temporada']}"
     fatos = {"competicao": nome, "situacao": L["situacao"], "jogos_por_time": L["rodada"], "total_por_time": L["rodadas"],
              "top6": [{k: t[k] for k in ("time", "pts", "j", "v", "e", "d", "gp", "gc", "sg")} for t in T[:6]],
              "diferenca_lider": L["diferenca_lider"], "media_gols": L["gols"]["media"],
              "sorte_acima": s[:2], "sorte_abaixo": s[-2:], "r": L["r_saldo_pontos"],
-             "melhor_ataque": L["melhor_ataque"], "melhor_defesa": L["melhor_defesa"]}
+             "melhor_ataque": L["melhor_ataque"], "melhor_defesa": L["melhor_defesa"], "recentes": fatos_recentes(R)}
     a, b = s[0], s[-1]
     lider = T[0]
     p = [(f"{lider['time']} {'lidera' if L['situacao'] == 'andamento' else 'terminou no topo de'} {nome} com "
@@ -457,9 +549,10 @@ def materia_tabela(L):
     fb = {"titulo": f"{lider['time']} {'lidera' if L['situacao'] == 'andamento' else 'fecha no topo'} com "
                     f"{pl(L['diferenca_lider'], 'ponto', 'pontos')} de vantagem",
           "linha_fina": f"{nome} · {L['rodada']} de {L['rodadas']} jogos por time", "paragrafos": p}
-    texto, motor = escrever(L["id"], fatos, INSTR_TABELA, fb)
+    fb["paragrafos"] = paragrafos_recentes(R) + fb["paragrafos"]
+    texto, motor = escrever(L["id"], fatos, INSTR_NOTICIA + INSTR_TABELA, fb)
     forca = max(abs(a["dif"]), abs(b["dif"])) / 3.2 + 2.0 / (1 + L["diferenca_lider"])
-    return {"id": L["id"], "tipo": "tabela", "kicker": f"{L['liga']} · {L['pais']}", "temporada": L["temporada"],
+    return enriquecer({"id": L["id"], "tipo": "tabela", "kicker": f"{L['liga']} · {L['pais']}", "temporada": L["temporada"],
             "situacao": L["situacao"], "angulo": "sorte", "forca": round(forca, 3), "score": round(forca, 3),
             "texto": texto, "motor_texto": motor, "liga": L["id"], "graficos": ["sorte", "quadrante"],
             "numeros": [{"rotulo": "Líder" if L["situacao"] == "andamento" else "Primeiro", "valor": lider["time"],
@@ -467,23 +560,23 @@ def materia_tabela(L):
                         {"rotulo": "Gols por jogo", "valor": br(L["gols"]["media"], 2), "detalhe": f"{L['jogos_disputados']} jogos"},
                         {"rotulo": "Melhor ataque", "valor": L["melhor_ataque"], "detalhe": "gols marcados por jogo"},
                         {"rotulo": "Melhor defesa", "valor": L["melhor_defesa"], "detalhe": "gols sofridos por jogo"}],
-            "fonte": L["fonte"]}
+            "fonte": L["fonte"] + (" e placares" if R else "")}, R)
 
 
 INSTR_AMERICANA = (
-    "Escreva uma matéria sobre a liga descrita usando a expectativa pitagórica (expoente em 'expoente'): vitórias "
-    "reais x vitórias esperadas pelos {u} marcados e sofridos. Explique o método, aponte quem está acima e abaixo do "
-    "esperado e o que isso indica para o resto da temporada (ou, se acabou, o que explica a campanha). Devolva JSON: "
+    "Escreva uma matéria sobre a liga descrita. Como contexto de temporada há a expectativa pitagórica (expoente em "
+    "'expoente'): vitórias reais x esperadas pelos {u} marcados e sofridos ('acima', 'abaixo'). Use-a quando ajudar "
+    "a explicar a notícia. Devolva JSON: "
     "{{\"titulo\", \"linha_fina\", \"paragrafos\": 3 a 4 parágrafos, 220 a 330 palavras}}."
 )
 
 
-def materia_americana(N):
+def materia_americana(N, R=None):
     s, u = N["sorte"], N.get("unidade", "pontos")
     nome = f"{N['liga']} {N['temporada']}"
     fatos = {"liga": N["liga"], "temporada": N["temporada"], "situacao": N.get("situacao", "andamento"),
              "expoente": N["expoente"], "jogos": N["n_jogos"], "acima": s[:3], "abaixo": s[-3:],
-             "melhor_campanha": N.get("melhor_campanha")}
+             "melhor_campanha": N.get("melhor_campanha"), "recentes": fatos_recentes(R)}
     a, b = s[0], s[-1]
     fb = {"titulo": f"{a['time']} tem {br(a['dif'], 1)} vitórias a mais que o esperado",
           "linha_fina": f"{nome}: vitórias reais x expectativa pitagórica",
@@ -494,12 +587,13 @@ def materia_americana(N):
                          f"a partir de {u} pró e contra (aqui com expoente {br(N['expoente'], 2)}). Ela costuma prever o "
                          "futuro melhor do que a própria campanha, porque os jogos apertados se decidem quase ao acaso.",
                          "Quem está muito acima do esperado tende a regredir; quem está abaixo, a melhorar."]}
-    texto, motor = escrever(N["id"], fatos, INSTR_AMERICANA.format(u=u), fb)
+    fb["paragrafos"] = paragrafos_recentes(R) + fb["paragrafos"]
+    texto, motor = escrever(N["id"], fatos, INSTR_NOTICIA + INSTR_AMERICANA.format(u=u), fb)
     rows = [{"n": x["time"], "v": x["dif"],
              "tip": f"<b>{_esc(x['time'])}</b><br>{x['v']}V {x['d']}D · esperadas {br(x['esperadas'], 1)}"
                     f"<br><span class=\"m\">{x['pf']} {u} pró · {x['pa']} contra</span>"} for x in s]
     forca = max(abs(a["dif"]), abs(b["dif"])) / (3 if N["liga"] != "MLB" else 6)
-    return {"id": N["id"], "tipo": "americana", "kicker": f"{N['liga']} · Estados Unidos", "temporada": N["temporada"],
+    return enriquecer({"id": N["id"], "tipo": "americana", "kicker": f"{N['liga']} · Estados Unidos", "temporada": N["temporada"],
             "situacao": N.get("situacao", "andamento"), "angulo": "sorte", "forca": round(forca, 3), "score": round(forca, 3),
             "texto": texto, "motor_texto": motor, "graficos": ["barras0"],
             "barras": [_barras("Vitórias reais x expectativa pitagórica",
@@ -510,7 +604,7 @@ def materia_americana(N):
                          "detalhe": f"{N.get('melhor_campanha', {}).get('v', 0)}V {N.get('melhor_campanha', {}).get('d', 0)}D"},
                         {"rotulo": "Mais acima", "valor": a["time"], "detalhe": f"+{br(a['dif'], 1)} V"},
                         {"rotulo": "Mais abaixo", "valor": b["time"], "detalhe": f"{br(b['dif'], 1)} V"}],
-            "fonte": N.get("fonte", "ESPN")}
+            "fonte": N.get("fonte", "ESPN") + (" e placares" if R else "")}, R)
 
 
 INSTR_SELECOES = (
@@ -519,10 +613,6 @@ INSTR_SELECOES = (
     "vencidos por quem chutou menos no alvo. Lembre que amostras de seleções são pequenas e misturam adversários de "
     "níveis muito diferentes. Devolva JSON: {\"titulo\", \"linha_fina\", \"paragrafos\": 3 a 5 parágrafos, 220 a 340 palavras}."
 )
-
-
-def _dia(iso):
-    return f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}" if len(iso) >= 10 else iso
 
 
 def materia_selecoes(S):
@@ -569,7 +659,9 @@ def materia_selecoes(S):
 
 
 INSTR_F1 = (
-    "Escreva uma matéria sobre a temporada de Fórmula 1 descrita. O ângulo Moneyball está em 'pilotos': 'esperados' são "
+    "Escreva uma matéria sobre a Fórmula 1. Se a última corrida ('ultima_corrida') foi há poucos dias, ela é a notícia: "
+    "vencedor, pódio, quem ganhou ou perdeu mais posições do grid à chegada, abandonos e o efeito no campeonato. "
+    "Se a temporada acabou, faça o balanço do campeonato. Como contexto há 'pilotos': 'esperados' são "
     "os pontos que a posição de largada de cada piloto costuma render nesta temporada (média de pontos por posição de "
     "grid), e 'dif' é o que ele somou acima ou abaixo disso; 'pos_ganhas' é a média de posições ganhas do grid à "
     "chegada nas corridas que terminou. Fale da disputa pelo título e de quem transforma largada em pontos. Devolva "
@@ -582,7 +674,8 @@ def materia_f1(F):
     enc = F["situacao"] == "encerrada"
     fatos = {"temporada": F["temporada"], "situacao": F["situacao"], "corridas": f"{F['corridas_disputadas']} de {F['corridas_total']}",
              "classificacao": F["classificacao"][:6], "diferenca_lider_vice": F["diferenca"], "ultima_corrida": F["ultima"],
-             "pilotos_acima": P[:3], "pilotos_abaixo": P[-3:], "pontos_por_grid": F["pontos_por_grid"]}
+             "pilotos_acima": P[:3], "pilotos_abaixo": P[-3:], "pontos_por_grid": F["pontos_por_grid"],
+             "dias_desde_ultima_corrida": F.get("dias_desde_ultima")}
     a, b = P[0], P[-1]
     fb = {"titulo": f"{L['piloto']} {'campeão' if enc else 'lidera'} com {br(F['diferenca'], 0)} pontos de vantagem",
           "linha_fina": f"Fórmula 1 {F['temporada']} · {F['corridas_disputadas']} de {F['corridas_total']} corridas",
@@ -592,13 +685,17 @@ def materia_f1(F):
                          f"{br(a['pts'], 0)}: {br(a['dif'], 0)} a mais. {b['piloto']} ficou {br(abs(b['dif']), 0)} abaixo do que o grid prometia.",
                          "Largar na frente é metade do trabalho na F1; o resto é ritmo de corrida, estratégia e confiabilidade. "
                          "Medir pontos contra o grid separa o carro rápido em uma volta do pacote que rende no domingo."]}
+    U0 = F["ultima"].get("resultado") or []
+    fatos["ultima_corrida"] = {**{k: F["ultima"][k] for k in ("nome", "data", "podio")}, "resultado": U0[:10],
+                               "abandonos": [r["piloto"] for r in U0 if r["status"] and not r["status"].startswith(("Finished", "+", "Lapped"))]}
     texto, motor = escrever("f1", fatos, INSTR_F1, fb)
     top = F["classificacao"][:10]
     rows = [{"n": d["piloto"].split(" ")[-1], "v": d["pts"], "tip": f"<b>{_esc(d['piloto'])}</b><br>{_esc(d['equipe'])}<br>{d['vitorias']} vitórias"} for d in top]
     rows2 = [{"n": p["piloto"].split(" ")[-1], "v": p["dif"],
               "tip": f"<b>{_esc(p['piloto'])}</b><br>{br(p['pts'], 0)} pontos · esperados pelo grid {br(p['esperados'], 0)}"
                      f"<br><span class=\"m\">{br(p['pos_ganhas'], 1)} posições ganhas por corrida · {p['abandonos']} abandonos</span>"} for p in P]
-    return {"id": "f1", "tipo": "f1", "kicker": "Fórmula 1 · Mundial de Pilotos", "temporada": F["temporada"],
+    U = F["ultima"].get("resultado") or []
+    m = {"id": "f1", "tipo": "f1", "kicker": "Fórmula 1 · Mundial de Pilotos", "temporada": F["temporada"],
             "situacao": F["situacao"], "angulo": "grid", "forca": 1.0, "score": 1.0, "texto": texto, "motor_texto": motor,
             "graficos": ["barras0", "barras1"],
             "barras": [_barras("Classificação de pilotos", "Pontos no campeonato, dez primeiros", rows, 0),
@@ -608,3 +705,14 @@ def materia_f1(F):
                         {"rotulo": "Corridas", "valor": f"{F['corridas_disputadas']}/{F['corridas_total']}", "detalhe": "temporada " + F["temporada"]},
                         {"rotulo": "Última", "valor": F["ultima"]["nome"].replace(" Grand Prix", ""), "detalhe": " · ".join(F["ultima"]["podio"])}],
             "fonte": "Jolpica (Ergast) · resultados oficiais"}
+    gan = [r for r in U if r["ganhou"] is not None]
+    if gan:
+        m["barras"].append(_barras(f"{F['ultima']['nome']}: do grid à bandeirada",
+                                   "Posições ganhas (ou perdidas) entre a largada e a chegada",
+                                   [{"n": r["piloto"].split(" ")[-1], "v": r["ganhou"],
+                                     "tip": f"<b>{_esc(r['piloto'])}</b> ({_esc(r['equipe'])})<br>largou {r['grid']}º, chegou {r['pos']}º"
+                                            f"<br><span class=\"m\">{_esc(r['status'] or '')}{' · volta mais rápida' if r['volta_rapida'] else ''}</span>"}
+                                    for r in gan], 0))
+        recente = (F.get("dias_desde_ultima") or 99) <= 10
+        m["graficos"] = (["barras2", "barras0", "barras1"] if recente else ["barras0", "barras1", "barras2"])
+    return m

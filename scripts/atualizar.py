@@ -25,6 +25,7 @@ from base import AUDIO, CACHE, DATA, NOW, ROOT, STATUS, TODAY, br, get_json, log
 import espn  # noqa: E402
 import f1  # noqa: E402
 import materias  # noqa: E402
+import recentes  # noqa: E402
 import rodada_apisports  # noqa: E402
 import temporadas  # noqa: E402
 
@@ -402,6 +403,7 @@ def main():
     sem_audio = "--sem-audio" in sys.argv
     with cf.ThreadPoolExecutor(6) as ex:
         f_espn = ex.submit(espn.coletar)
+        f_rec = ex.submit(recentes.coletar)
         f_f1 = ex.submit(f1.coletar)
         f_sb = ex.submit(coletar_statsbomb)
         f_bdl = ex.submit(coletar_balldontlie)
@@ -412,6 +414,24 @@ def main():
         acervo, as_ok, as_msg, as_n = f_as.result()
         tabs_espn, americanas, selecoes = f_espn.result()
         formula1 = f_f1.result()
+        jogos_rec, ch_rec = f_rec.result()
+
+    # o que aconteceu nos últimos dias, por competição (zebras usam a posição na tabela)
+    posicoes = {L["id"]: {t["time"]: t["pos"] for t in L["tabela"]} for L in ligas + tabs_espn}
+    for lid, N in americanas.items():
+        ordem_v = sorted(N["sorte"], key=lambda x: -x["v"] / max(1, x["j"]))
+        posicoes[lid] = {x["time"]: i for i, x in enumerate(ordem_v, 1)}
+    REC = {}
+    for mid, js in jogos_rec.items():
+        try:
+            r = recentes.analisar(mid, js, posicoes.get(mid))
+            if r:
+                REC[mid] = r
+        except Exception as e:  # noqa: BLE001
+            log("recentes", mid, e)
+    mark("ESPN (jogos recentes)", bool(REC), f"{sum(r['n'] for r in REC.values())} jogos recentes em {len(REC)} competições "
+         f"({ch_rec} consultas); líderes individuais em {sum(1 for r in REC.values() if r['atuacoes'])}, "
+         f"autores de gols em {sum(1 for r in REC.values() if r['artilheiros'])}", sum(r["n"] for r in REC.values()))
     mark("TheSportsDB", bool(ligas), "; ".join(msgs)[:300] + f" ({chamadas} chamadas)",
          sum(l["jogos_disputados"] for l in ligas))
     mark("API-SPORTS", as_ok, as_msg, as_n)
@@ -427,18 +447,18 @@ def main():
                     f"{br(br_ant['media_gols'], 2)} por jogo, contra {br(L['gols']['media'], 2)} em {L['temporada']}.")
             L["comparacao"] = {"temporada": br_ant["temporada"], "campeao": c["time"], "pts": c["pts"],
                                "media_gols": br_ant["media_gols"], "artilharia": br_ant["artilharia"]}
-        mats.append(materias.materia_liga(L, comp, usados))
+        mats.append(materias.materia_liga(L, comp, usados, REC.get(L["id"])))
     R = rodada_apisports.analisar(acervo)
     if R:
         mats.append(materias.materia_rodada(R))
     if nba:
-        mats.append(materias.materia_nba(nba))
+        mats.append(materias.materia_nba(nba, REC.get("nba")))
     for T in tabs_espn:
-        mats.append(materias.materia_tabela(T))
+        mats.append(materias.materia_tabela(T, REC.get(T["id"])))
     for lid, N in americanas.items():
         if lid == "nba" and nba:
             continue  # NBA vem do BALLDONTLIE quando a chave funciona; a ESPN é a reserva
-        mats.append(materias.materia_americana(N))
+        mats.append(materias.materia_americana(N, REC.get(lid)))
     if selecoes:
         mats.append(materias.materia_selecoes(selecoes))
     if formula1:

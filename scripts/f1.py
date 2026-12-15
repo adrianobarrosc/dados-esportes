@@ -91,6 +91,12 @@ def analisar(ano, cal, st, corridas):
     return {"id": "f1", "temporada": str(ano), "situacao": "encerrada" if encerrada else "andamento",
             "corridas_disputadas": len(corridas), "corridas_total": len(cal),
             "ultima": {"nome": ult["nome"], "data": ult["data"],
-                       "podio": [f"{r['Driver']['familyName']}" for r in ult["res"][:3]]},
+                       "podio": [f"{r['Driver']['familyName']}" for r in ult["res"][:3]],
+                       "resultado": [{"pos": int(num(r.get("position"))), "piloto": f"{r['Driver']['givenName']} {r['Driver']['familyName']}",
+                                      "equipe": r["Constructor"]["name"], "grid": int(num(r.get("grid"))),
+                                      "ganhou": (int(num(r.get("grid"))) - int(num(r.get("position")))) if int(num(r.get("grid"))) > 0 else None,
+                                      "status": r.get("status"), "pontos": num(r.get("points")),
+                                      "volta_rapida": (r.get("FastestLap") or {}).get("rank") == "1"} for r in ult["res"]]},
+            "dias_desde_ultima": (TODAY - __import__("datetime").date.fromisoformat(ult["data"])).days,
             "classificacao": classif[:10], "lider": lider, "vice": vice, "diferenca": round(lider["pts"] - vice["pts"], 1),
             "pilotos": pil, "pontos_por_grid": {str(g): round(v, 2) for g, v in sorted(media_grid.items())[:10]}}
