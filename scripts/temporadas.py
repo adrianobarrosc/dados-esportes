@@ -121,6 +121,7 @@ def coletar_liga(lg, ctl):
     salvar()
     completa, ate = esta_completa(rodadas, lg)
     presentes = [x for x in rodadas if int(x) <= ate]
+    evs = [e for k_, x in rodadas.items() if int(k_) <= ate for e in x["eventos"]]
     return evs, temp, completa, len(presentes)
 
 
