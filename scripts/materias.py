@@ -1,0 +1,356 @@
+"""
+Transforma as análises em MATÉRIAS: escolhe o ângulo mais forte de cada competição, monta os números-chave
+e os infográficos e escreve o texto (Gemini, com cache por conteúdo; sem chave, modelo próprio).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import time
+import urllib.request
+
+from base import CACHE, TODAY, br, log
+
+TEXTOS = CACHE / "textos.json"
+GEMINI_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")
+
+
+def pct(x, c=0):
+    return br(x * 100, c) + "%"
+
+
+# --------------------------------------------------------------------------- #
+#  Ângulos: cada um devolve (força, fatos, gráfico)
+# --------------------------------------------------------------------------- #
+def angulos_liga(L):
+    A = []
+    # corrida pelo título
+    if L["situacao"] == "andamento":
+        gap = L["diferenca_lider"]
+        A.append(("corrida", 2.6 / (1 + gap) + (0.6 if L["rodada"] >= L["rodadas"] * 0.4 else 0), {
+            "lider": L["lider"], "vice": L["vice"], "diferenca": gap, "rodada": L["rodada"],
+            "rodadas_restantes": L["rodadas"] - L["rodada"],
+            "top5": [{k: t[k] for k in ("time", "pts", "j", "v", "e", "d", "sg", "forma")} for t in L["tabela"][:5]],
+        }))
+    else:
+        camp, vice = L["tabela"][0], L["tabela"][1]
+        A.append(("balanco", 1.2, {
+            "campeao": camp["time"], "pts": camp["pts"], "vice": vice["time"], "pts_vice": vice["pts"],
+            "aproveitamento": round(camp["pts"] / (3 * camp["j"]), 3), "v": camp["v"], "e": camp["e"], "d": camp["d"],
+            "gp": camp["gp"], "gc": camp["gc"],
+            "rebaixados": [t["time"] for t in L["tabela"][-4:]] if L["n_times"] == 20 else [],
+        }))
+    # sorte x processo
+    s = L["sorte"]
+    top, fundo = s[0], s[-1]
+    forca = max(abs(top["dif"]), abs(fundo["dif"])) / 3.2
+    A.append(("sorte", forca, {"acima": top, "abaixo": fundo, "r": L["r_saldo_pontos"]}))
+    # momento
+    if L["momento"]:
+        sobe, cai = L["momento"][0], L["momento"][-1]
+        forca = max(abs(sobe["dif"]), abs(cai["dif"])) / 0.9
+        if L["situacao"] == "encerrada":
+            forca *= 0.5
+        A.append(("momento", forca, {"subindo": sobe, "caindo": cai}))
+    # jogos apertados
+    ap = L["apertados"]
+    if ap:
+        forca = max(abs(ap[0]["saldo"]), abs(ap[-1]["saldo"])) / 4.5
+        A.append(("apertados", forca, {"melhor": ap[0], "pior": ap[-1]}))
+    # mando
+    m = L["mando"]
+    A.append(("mando", abs(m["vit_mandante"] - 0.45) * 6, m))
+    # gols
+    g = L["gols"]
+    A.append(("gols", abs(g["media"] - 2.7) * 1.6, {**g, "placar_mais_comum": L["placares"]["mais_comum"],
+                                                     "freq": L["placares"]["freq"], "goleada": L["goleada"]}))
+    A.sort(key=lambda a: -a[1])
+    return A
+
+
+GRAFICO = {"corrida": "corrida", "balanco": "corrida", "sorte": "sorte", "momento": "momento",
+           "apertados": "apertados", "mando": "mando", "gols": "placares"}
+
+TITULO_PADRAO = {
+    "corrida": "{lider} lidera com {diferenca_txt} de vantagem",
+    "balanco": "{campeao} campeão com {pts} pontos: o que os números dizem",
+    "sorte": "{acima[time]} soma mais pontos do que o saldo justifica",
+    "momento": "{subindo[time]} em alta, {caindo[time]} em queda",
+    "apertados": "{melhor[time]} é o rei dos jogos decididos por um gol",
+    "mando": "Jogar em casa vale {vit_mandante_pct} de vitórias",
+    "gols": "Média de {media_br} gols por jogo; placar mais comum: {placar_mais_comum}",
+}
+
+
+def numeros_chave(L):
+    m, g = L["mando"], L["gols"]
+    lider = L["tabela"][0]
+    return [
+        {"rotulo": "Líder" if L["situacao"] == "andamento" else "Campeão", "valor": lider["time"],
+         "detalhe": f"{lider['pts']} pts em {lider['j']} jogos"},
+        {"rotulo": "Gols por jogo", "valor": br(g["media"], 2), "detalhe": f"{pct(g['mais_de_2_5'])} com 3 ou mais"},
+        {"rotulo": "Vitórias do mandante", "valor": pct(m["vit_mandante"]), "detalhe": f"empates {pct(m['empates'])}"},
+        {"rotulo": "Placar mais comum", "valor": L["placares"]["mais_comum"].replace("-", "–"),
+         "detalhe": f"{pct(L['placares']['freq'])} dos jogos"},
+    ]
+
+
+# --------------------------------------------------------------------------- #
+#  Texto: modelo próprio (sem IA)
+# --------------------------------------------------------------------------- #
+def texto_modelo(L, ang, fatos, comparacao=None):
+    nome = f"{L['liga']} {L['temporada']}"
+    p = []
+    if ang == "corrida":
+        t = fatos["top5"]
+        p.append(f"Depois de {fatos['rodada']} rodadas, {fatos['lider']} lidera {nome} com {t[0]['pts']} pontos, "
+                 f"{fatos['diferenca']} à frente de {fatos['vice']}. Restam {fatos['rodadas_restantes']} rodadas, "
+                 "e a pergunta Moneyball é se essa vantagem nasce do processo ou do acaso.")
+        p.append(f"O saldo ajuda a responder. O líder tem saldo de {t[0]['sg']:+d}; o vice, {t[1]['sg']:+d}. "
+                 "Saldo de gols é o indicador que melhor prevê pontos futuros, porque depende menos de um lance isolado "
+                 "do que o resultado de cada jogo.")
+    elif ang == "balanco":
+        p.append(f"{fatos['campeao']} fechou {nome} com {fatos['pts']} pontos, {fatos['pts'] - fatos['pts_vice']} a mais "
+                 f"que {fatos['vice']}, e aproveitamento de {pct(fatos['aproveitamento'], 1)}. Foram {fatos['v']} vitórias, "
+                 f"{fatos['e']} empates e {fatos['d']} derrotas, com {fatos['gp']} gols marcados e {fatos['gc']} sofridos.")
+        if comparacao:
+            p.append(comparacao)
+    elif ang == "sorte":
+        a, b = fatos["acima"], fatos["abaixo"]
+        p.append(f"Em {nome}, {a['time']} tem {a['pts']} pontos, mas o saldo ({a['gp']} a {a['gc']}) sustentaria "
+                 f"{br(a['esperados'], 1)}. São {br(a['dif'], 1)} pontos acima do esperado. No outro extremo, {b['time']} "
+                 f"soma {b['pts']} quando o desempenho indicaria {br(b['esperados'], 1)}.")
+        p.append("É a lógica da expectativa pitagórica de Bill James aplicada ao futebol: times que vencem muitos jogos "
+                 "apertados raramente mantêm o ritmo, e times que perdem por detalhe tendem a se recuperar.")
+    elif ang == "momento":
+        a, b = fatos["subindo"], fatos["caindo"]
+        p.append(f"{a['time']} fez {br(a['ppg5'], 1)} pontos por jogo nas últimas cinco partidas ({a['forma']}), contra "
+                 f"{br(a['ppg'], 2)} na temporada. {b['time']} vai no sentido oposto: {br(b['ppg5'], 1)} por jogo recentemente, "
+                 f"ante {br(b['ppg'], 2)} no total ({b['forma']}).")
+        p.append("Cinco jogos são uma amostra curta. A fase recente só deve mudar a avaliação de um time quando vem "
+                 "acompanhada de mudança no saldo e no volume de chances.")
+    elif ang == "apertados":
+        a, b = fatos["melhor"], fatos["pior"]
+        p.append(f"Em jogos decididos por um gol, {a['time']} tem {a['v1']} vitórias e {a['d1']} derrotas. "
+                 f"{b['time']} tem {b['v1']} vitórias e {b['d1']} derrotas nesse tipo de partida.")
+        p.append("No beisebol, o recorde em jogos decididos por uma corrida é um dos melhores marcadores de sorte: "
+                 "ele quase não se repete de uma temporada para outra. No futebol, vale a mesma desconfiança.")
+    elif ang == "mando":
+        p.append(f"Em {nome}, o mandante vence {pct(fatos['vit_mandante'])} das partidas, o visitante "
+                 f"{pct(fatos['vit_visitante'])}, e {pct(fatos['empates'])} terminam empatadas. "
+                 f"Em média, quem joga em casa marca {br(fatos['gols_mandante'], 2)} gols; quem visita, "
+                 f"{br(fatos['gols_visitante'], 2)}.")
+    elif ang == "gols":
+        p.append(f"{nome} tem média de {br(fatos['media'], 2)} gols por partida; {pct(fatos['mais_de_2_5'])} dos jogos "
+                 f"tiveram três gols ou mais e {pct(fatos['zero_a_zero'])} terminaram 0 a 0. O placar mais comum é "
+                 f"{fatos['placar_mais_comum'].replace('-', ' a ')}, em {pct(fatos['freq'])} das partidas.")
+    p.append("Os gráficos abaixo mostram os números que sustentam essa leitura.")
+    titulo = TITULO_PADRAO[ang].format(**{**fatos, "vit_mandante_pct": pct(fatos.get("vit_mandante", 0)),
+                                          "media_br": br(fatos.get("media", 0), 2),
+                                          "diferenca_txt": (f"{fatos.get('diferenca')} ponto" + ("" if fatos.get("diferenca") == 1 else "s"))
+                                          if fatos.get("diferenca") else "vantagem mínima"}) if ang in TITULO_PADRAO else nome
+    return {"titulo": titulo, "linha_fina": f"{L['liga']} {L['temporada']} · rodada {L['rodada']} de {L['rodadas']}",
+            "paragrafos": p}
+
+
+# --------------------------------------------------------------------------- #
+#  Texto: Gemini (com cache pelo conteúdo dos fatos)
+# --------------------------------------------------------------------------- #
+def _cache():
+    try:
+        return json.loads(TEXTOS.read_text())
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def gemini_json(prompt, max_tokens=2048):
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        return None
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
+                       "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6,
+                                            "maxOutputTokens": max_tokens}}).encode()
+    for tentativa in range(2):
+        try:
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}",
+                data=body, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                js = json.loads(r.read())
+            txt = js["candidates"][0]["content"]["parts"][0]["text"]
+            return json.loads(txt)
+        except Exception as e:  # noqa: BLE001
+            log("gemini", e)
+            time.sleep(8 * (tentativa + 1))
+    return None
+
+
+REGRAS = (
+    "Escreva em português do Brasil, tom de jornalismo de dados (como FiveThirtyEight ou The Athletic), "
+    "para um leitor fã de Moneyball. Use SOMENTE os números do JSON; não invente nomes, datas nem estatísticas. "
+    "Sem emojis, sem markdown, sem clichês. Explique o que o número significa e qual a leitura estatística "
+    "(amostra, regressão à média, processo x resultado). Números com vírgula decimal."
+)
+
+
+def escrever(chave, fatos, instrucao, fallback):
+    """Gera texto com Gemini; reaproveita se os fatos não mudaram."""
+    cache = _cache()
+    h = hashlib.sha1(json.dumps([chave, fatos, instrucao], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    if cache.get(chave, {}).get("hash") == h:
+        return cache[chave]["texto"], cache[chave].get("motor", "modelo")
+    out = gemini_json(f"{REGRAS}\n\n{instrucao}\n\nDADOS (JSON):\n{json.dumps(fatos, ensure_ascii=False)[:14000]}")
+    ok = (isinstance(out, dict) and out.get("titulo") and isinstance(out.get("paragrafos"), list)
+          and 2 <= len(out["paragrafos"]) <= 8)
+    if ok:
+        texto, motor = {"titulo": out["titulo"].strip(), "linha_fina": (out.get("linha_fina") or "").strip(),
+                        "paragrafos": [p.strip() for p in out["paragrafos"] if p and p.strip()]}, "Gemini"
+        time.sleep(4)
+    else:
+        texto, motor = fallback, "modelo"
+    if motor == "Gemini" or chave not in cache:
+        cache[chave] = {"hash": h if motor == "Gemini" else "", "texto": texto, "motor": motor}
+        TEXTOS.write_text(json.dumps(cache, ensure_ascii=False))
+    return texto, motor
+
+
+INSTR_LIGA = (
+    "Escreva uma matéria analítica sobre a competição descrita. O ângulo principal está em 'angulo' e seus fatos em "
+    "'fatos_principais'; use também 'outros_angulos' quando enriquecerem a análise (no máximo dois). "
+    "Devolva JSON: {\"titulo\": até 80 caracteres, afirmativo e específico; \"linha_fina\": uma frase de até 140 "
+    "caracteres; \"paragrafos\": 4 a 5 parágrafos, total de 250 a 380 palavras}. O primeiro parágrafo traz o fato "
+    "principal com números; o segundo explica o método; o terceiro traz a leitura Moneyball (o que é sinal e o que é "
+    "ruído); o último aponta o que observar nas próximas rodadas (ou, se a temporada acabou, para a próxima)."
+)
+
+
+def materia_liga(L, comparacao=None, usados=None):
+    """`usados` conta ângulos já escolhidos por outras matérias: penaliza repetição para variar a página."""
+    usados = usados if usados is not None else {}
+    A = angulos_liga(L)
+    A = sorted(((a, f * (0.55 ** usados.get(a, 0)), x) for a, f, x in A), key=lambda a: -a[1])
+    ang, forca, fatos = A[0]
+    usados[ang] = usados.get(ang, 0) + 1
+    graficos = ["numeros", GRAFICO[ang]]
+    if L["situacao"] == "andamento" and "corrida" not in graficos:
+        graficos.append("corrida")
+    seg = next((a for a in A[1:] if GRAFICO[a[0]] not in graficos), None)
+    if seg:
+        graficos.append(GRAFICO[seg[0]])
+    if "quadrante" not in graficos:
+        graficos.append("quadrante")
+    base = {"competicao": f"{L['liga']} ({L['pais']}) {L['temporada']}", "situacao": L["situacao"],
+            "rodada": L["rodada"], "rodadas": L["rodadas"], "angulo": ang, "fatos_principais": fatos,
+            "outros_angulos": {a[0]: a[2] for a in A[1:4]}, "comparacao_edicao_anterior": comparacao}
+    fb = texto_modelo(L, ang, fatos, comparacao)
+    if len(A) > 1:  # sem IA, acrescenta o segundo ângulo para dar corpo ao texto
+        extra = texto_modelo(L, A[1][0], A[1][2])["paragrafos"][:-1]
+        fb["paragrafos"] = fb["paragrafos"][:-1] + extra + fb["paragrafos"][-1:]
+    texto, motor = escrever(L["id"], base, INSTR_LIGA, fb)
+    return {
+        "id": L["id"], "tipo": "liga", "kicker": f"{L['liga']} · {L['pais']}", "temporada": L["temporada"],
+        "situacao": L["situacao"], "angulo": ang, "forca": round(forca, 3),
+        "score": round(forca * (1.35 if L["situacao"] == "andamento" else 1.0), 3),
+        "texto": texto, "motor_texto": motor, "numeros": numeros_chave(L), "graficos": graficos, "liga": L["id"],
+        "fatos": fatos, "fonte": "TheSportsDB (rodadas completas da temporada)",
+    }
+
+
+INSTR_RODADA = (
+    "Escreva uma matéria sobre jogos recentes das principais ligas, comparando o placar com o volume de jogo "
+    "(chutes, chutes no alvo, posse e, quando houver, xG). Destaque os jogos em que o vencedor produziu menos. "
+    "Devolva JSON: {\"titulo\": até 80 caracteres; \"linha_fina\": até 140 caracteres; \"paragrafos\": 3 a 4 "
+    "parágrafos, 200 a 320 palavras}."
+)
+
+
+def materia_rodada(R):
+    fatos = {k: R[k] for k in ("n", "pct_contra", "conv_alvo", "conv_chute", "tem_xg", "xg_total", "gols_com_xg",
+                               "posse_vence", "periodo", "ligas")}
+    fatos["exemplos_contra_o_jogo"] = R["contra_o_jogo"][:5]
+    c = R["contra_o_jogo"][0] if R["contra_o_jogo"] else None
+    p = [f"Entre {R['n']} jogos recentes das principais ligas, {pct(R['pct_contra'])} terminaram com vitória de quem "
+         "produziu menos (menos chutes no alvo ou menor xG).",
+         (f"O caso mais claro: {c['mandante']} {c['gm']} a {c['gv']} {c['visitante']} ({c['liga']}), com chutes no alvo "
+          f"de {int(c['no_alvo'][0])} contra {int(c['no_alvo'][1])}." if c else "Nenhum jogo recente fugiu do roteiro."),
+         f"Na média, {pct(R['conv_alvo'] or 0)} dos chutes no alvo viraram gol"
+         + (f", e a posse de bola maior venceu {pct(R['posse_vence'])} dos jogos com vencedor." if R["posse_vence"] else "."),
+         "Volume de jogo é processo; placar é resultado. Quem perde produzindo mais tende a voltar a vencer."]
+    fb = {"titulo": f"{pct(R['pct_contra'])} das vitórias recentes foram contra o volume de jogo",
+          "linha_fina": "Placar x chutes, chutes no alvo e posse nos jogos mais recentes", "paragrafos": p}
+    texto, motor = escrever("rodada-apisports", fatos, INSTR_RODADA, fb)
+    return {"id": "rodada-apisports", "tipo": "rodada", "kicker": "Rodada recente · " + ", ".join(R["ligas"][:4]),
+            "temporada": str(TODAY.year), "situacao": "andamento", "angulo": "volume",
+            "forca": round(R["pct_contra"] * 4, 3), "score": round(R["pct_contra"] * 4 * 1.2, 3),
+            "texto": texto, "motor_texto": motor, "graficos": ["dominio"],
+            "numeros": [{"rotulo": "Jogos analisados", "valor": str(R["n"]), "detalhe": f"{R['periodo'][0]} a {R['periodo'][1]}"},
+                        {"rotulo": "Vitórias contra o jogo", "valor": pct(R["pct_contra"]), "detalhe": "venceu quem produziu menos"},
+                        {"rotulo": "Gol por chute no alvo", "valor": pct(R["conv_alvo"] or 0), "detalhe": "conversão média"},
+                        {"rotulo": "Maior posse venceu", "valor": pct(R["posse_vence"]) if R["posse_vence"] else "—",
+                         "detalhe": "jogos com vencedor"}],
+            "fonte": "API-SPORTS (estatísticas por partida)"}
+
+
+INSTR_NBA = (
+    "Escreva uma matéria sobre a NBA na temporada atual usando a expectativa pitagórica (expoente 13,91): vitórias "
+    "reais x vitórias esperadas pelos pontos marcados e sofridos. Devolva JSON: {\"titulo\", \"linha_fina\", "
+    "\"paragrafos\": 3 a 4 parágrafos, 220 a 330 palavras}."
+)
+
+
+def materia_nba(N):
+    s = N["sorte"]
+    fatos = {"temporada": N["temporada"], "acima": s[:3], "abaixo": s[-3:], "jogos": N["n_jogos"]}
+    fb = {"titulo": f"{s[0]['time']} tem {br(s[0]['dif'], 1)} vitórias a mais que o esperado",
+          "linha_fina": f"NBA {N['temporada']}: expectativa pitagórica",
+          "paragrafos": [f"Com {N['n_jogos']} jogos disputados, {s[0]['time']} tem {s[0]['v']} vitórias, mas os pontos "
+                         f"marcados e sofridos indicariam {br(s[0]['esperadas'], 1)}. {s[-1]['time']} está "
+                         f"{br(abs(s[-1]['dif']), 1)} vitórias abaixo do esperado.",
+                         "A expectativa pitagórica nasceu no beisebol e funciona ainda melhor no basquete, onde o "
+                         "número de pontos por jogo é alto e a sorte pesa menos em cada partida."]}
+    texto, motor = escrever("nba", fatos, INSTR_NBA, fb)
+    return {"id": "nba", "tipo": "nba", "kicker": "NBA · BALLDONTLIE", "temporada": N["temporada"],
+            "situacao": "andamento", "angulo": "sorte", "forca": abs(s[0]["dif"]) / 3,
+            "score": abs(s[0]["dif"]) / 3 * 1.35, "texto": texto, "motor_texto": motor, "graficos": ["sorte_nba"],
+            "numeros": [{"rotulo": "Jogos", "valor": str(N["n_jogos"]), "detalhe": "temporada atual"},
+                        {"rotulo": "Mais acima", "valor": s[0]["time"], "detalhe": f"+{br(s[0]['dif'], 1)} V"},
+                        {"rotulo": "Mais abaixo", "valor": s[-1]["time"], "detalhe": f"{br(s[-1]['dif'], 1)} V"}],
+            "fonte": "BALLDONTLIE"}
+
+
+# --------------------------------------------------------------------------- #
+#  Roteiro do áudio (≤ 4 min)
+# --------------------------------------------------------------------------- #
+LIMITE_PALAVRAS = 520
+
+
+def roteiro(top, outras):
+    fatos = {"materia": top["texto"], "numeros": top.get("numeros"), "competicao": top["kicker"],
+             "temporada": top["temporada"], "situacao": top["situacao"],
+             "outras_manchetes": [o["texto"]["titulo"] for o in outras[:3]]}
+    instr = ("Transforme a matéria em roteiro de podcast de até 480 palavras, para ser lido em voz alta. Comece com "
+             "'Olá, Adriano. Aqui é o Dados e Esportes.' Explique o tema principal com os números, faça a ponte com "
+             "Moneyball sem clichê, cite em uma frase cada uma das outras manchetes e encerre em uma frase. "
+             "Escreva números de forma fácil de ouvir. Devolva JSON: {\"titulo\": \"...\", \"paragrafos\": [...]}.")
+    p = ["Olá, Adriano. Aqui é o Dados e Esportes, com o tema mais quente das competições em andamento."]
+    p += top["texto"]["paragrafos"]
+    if outras:
+        p.append("Também na página: " + " ".join(o["texto"]["titulo"] + "." for o in outras[:3]))
+    p.append("Ganhar é o que aparece na tabela; o processo é o que se repete. Até a próxima atualização.")
+    fb = {"titulo": top["texto"]["titulo"], "paragrafos": p}
+    t, _ = escrever("roteiro", fatos, instr, fb)
+    txt = "\n\n".join(t["paragrafos"])
+    palavras = txt.split()
+    if len(palavras) > LIMITE_PALAVRAS:
+        txt = " ".join(palavras[:LIMITE_PALAVRAS])
+        txt = txt[: txt.rfind(".") + 1]
+    return txt
+
+
+def falado(txt):
+    txt = re.sub(r"(\d)–(\d)", r"\1 a \2", txt)
+    txt = re.sub(r"(\d)\.(\d)", r"\1,\2", txt)
+    txt = re.sub(r"\bxG\b", "xis gê", txt)
+    return txt
