@@ -8,20 +8,19 @@ Prioridade: edições do ANO CORRENTE das competições (temporada 2026 / 2026-2
   - BALLDONTLIE   → NBA da temporada atual (quando houver chave)
   - API Futebol   → edição anterior do Brasileirão, usada só como comparação
   - StatsBomb     → arquivo histórico (edições anteriores), seção separada
-Saídas: data/latest.json, data/historico/AAAA-MM-DD.json, audio/resumo.mp3
+Saídas: data/latest.json, data/historico/AAAA-MM-DD.json
 """
 from __future__ import annotations
 
 import concurrent.futures as cf
 import json
 import os
-import subprocess
 import sys
 import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
-from base import AUDIO, CACHE, DATA, NOW, ROOT, STATUS, TODAY, br, get_json, log, mark, pearson, pythag  # noqa: E402
+from base import CACHE, DATA, NOW, ROOT, STATUS, TODAY, br, get_json, log, mark, pearson, pythag  # noqa: E402
 import espn  # noqa: E402
 import f1  # noqa: E402
 import materias  # noqa: E402
@@ -310,97 +309,10 @@ def analisar_statsbomb(nome, matches, chutes):
     }
 
 
-TTS_ERRO = {"msg": None}
-
-
-def tts_gemini(texto, destino_wav):
-    key = os.getenv("GEMINI_API_KEY")
-    if not key:
-        return False
-    import base64
-    modelos = [m for m in [os.getenv("GEMINI_TTS_MODEL"), "gemini-2.5-flash-preview-tts", "gemini-3.5-flash-tts",
-                           "gemini-3.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"] if m]
-    voz = os.getenv("GEMINI_TTS_VOICE", "Charon")
-    body = json.dumps({
-        "contents": [{"parts": [{"text": "Leia em tom de podcast esportivo, ritmo natural e claro, português do Brasil:\n" + texto}]}],
-        "generationConfig": {"responseModalities": ["AUDIO"],
-                             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voz}}}},
-    }).encode()
-    for model in modelos:
-        for tentativa in range(2):
-            try:
-                req = urllib.request.Request(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
-                    data=body, headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=300) as r:
-                    js = json.loads(r.read())
-                pcm = base64.b64decode(js["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-                raw = destino_wav.with_suffix(".pcm")
-                raw.write_bytes(pcm)
-                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",
-                                "-i", str(raw), str(destino_wav)], check=True)
-                raw.unlink(missing_ok=True)
-                TTS_ERRO["msg"] = None
-                TTS_ERRO["modelo"] = model
-                return True
-            except Exception as e:  # noqa: BLE001
-                code = getattr(e, "code", None)
-                TTS_ERRO["msg"] = f"{model}: {type(e).__name__} {code or ''}"
-                log("gemini tts", TTS_ERRO["msg"])
-                if code in (429, 500, 503):
-                    time.sleep(25)
-                    continue
-                break
-    return False
-
-
-def tts_edge(texto, destino):
-    voz = os.getenv("EDGE_TTS_VOICE", "pt-BR-AntonioNeural")
-    try:
-        subprocess.run([sys.executable, "-m", "edge_tts", "--voice", voz, "--rate", "+4%",
-                        "--text", texto, "--write-media", str(destino)], check=True, timeout=300)
-        return destino.exists() and destino.stat().st_size > 10_000
-    except Exception as e:  # noqa: BLE001
-        log("edge-tts", e)
-        return False
-
-
-def duracao(p):
-    try:
-        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
-                              "default=nw=1:nk=1", str(p)], capture_output=True, text=True, check=True)
-        return float(out.stdout.strip())
-    except Exception:  # noqa: BLE001
-        return None
-
-
-def gerar_audio(texto):
-    AUDIO.mkdir(exist_ok=True)
-    final = AUDIO / "resumo.mp3"
-    tmp_wav, tmp_mp3 = AUDIO / "_tmp.wav", AUDIO / "_tmp.mp3"
-    motor = None
-    if tts_gemini(texto, tmp_wav):
-        motor, origem = f"Gemini TTS ({TTS_ERRO.get('modelo')})", tmp_wav
-    elif tts_edge(texto, tmp_mp3):
-        motor, origem = "edge-tts (pt-BR-AntonioNeural)", tmp_mp3
-    else:
-        return None
-    d = duracao(origem) or 0
-    filtro = []
-    if d > 238:  # garante ≤ 4 min
-        filtro = ["-filter:a", f"atempo={min(d / 236, 1.25):.3f}"]
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(origem), *filtro, "-t", "240",
-                    "-codec:a", "libmp3lame", "-b:a", "96k", "-ac", "1", str(final)], check=True)
-    for t in (tmp_wav, tmp_mp3):
-        t.unlink(missing_ok=True)
-    return {"arquivo": "audio/resumo.mp3", "motor": motor, "duracao_s": round(duracao(final) or 0)}
-
-
 # --------------------------------------------------------------------------- #
 def main():
     DATA.mkdir(exist_ok=True)
     (DATA / "historico").mkdir(exist_ok=True)
-    sem_audio = "--sem-audio" in sys.argv
     with cf.ThreadPoolExecutor(6) as ex:
         f_espn = ex.submit(espn.coletar)
         f_rec = ex.submit(recentes.coletar)
@@ -487,19 +399,7 @@ def main():
         mats = [m for m in mats if m["nova"]] + [m for m in mats if not m["nova"]]
     topico = mats[0] if mats else None
 
-    texto_audio, audio = None, None
-    if topico:
-        texto_audio = materias.roteiro(topico, mats[1:])
-        mesmo = prev.get("roteiro") == texto_audio and prev.get("audio") and (AUDIO / "resumo.mp3").exists()
-        if mesmo:
-            audio = prev["audio"]
-        elif not sem_audio:
-            audio = gerar_audio(materias.falado(texto_audio))
-    if not audio and prev.get("audio") and (ROOT / prev["audio"].get("arquivo", "x")).exists():
-        audio = {**prev["audio"], "antigo": True}
-
-    if audio and not audio.get("antigo") and "edge-tts" in audio.get("motor", "") and TTS_ERRO["msg"]:
-        audio["obs"] = f"voz do Gemini indisponível ({TTS_ERRO['msg']}); usada a voz gratuita"
+    # sem áudio: a página não tem mais versão narrada (preserva a cota do Gemini)
     G = materias.GEMINI_STATUS
     if os.getenv("GEMINI_API_KEY"):
         mark("Gemini (textos)", G["falhas"] == 0, f"{G['ok']} textos gerados ({G.get('modelo') or 'nenhum modelo respondeu'}), {G['falhas']} falhas"
@@ -511,8 +411,6 @@ def main():
         "fontes": STATUS,
         "topico": {"id": topico["id"], "titulo": topico["texto"]["titulo"]} if topico else None,
         "materias": mats,
-        "roteiro": texto_audio,
-        "audio": audio,
         "ligas": ligas + tabs_espn,
         "rodada": R,
         "nba": nba,
@@ -520,7 +418,7 @@ def main():
     }
     (DATA / "latest.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     (DATA / "historico" / f"{TODAY.isoformat()}.json").write_text(json.dumps(
-        {"gerado_em": out["gerado_em"], "topico": out["topico"], "roteiro": texto_audio,
+        {"gerado_em": out["gerado_em"], "topico": out["topico"],
          "manchetes": [m["texto"]["titulo"] for m in mats], "fontes": STATUS}, ensure_ascii=False))
     log("ok:", len(mats), "matérias; tópico:", topico and topico["texto"]["titulo"])
 

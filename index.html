@@ -144,7 +144,6 @@ footer{padding:40px 0 80px;color:var(--text-muted);font-size:12px;text-align:cen
 </div>
 <footer>Dados: TheSportsDB, API-SPORTS, BALLDONTLIE, API Futebol e StatsBomb Open Data. Análises automáticas, sem vínculo com as fontes. <span id="upd"></span></footer>
 <div class="tip" id="tip" role="tooltip"></div>
-<audio id="audio" preload="metadata"></audio>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -181,7 +180,6 @@ function render(){
   const host=$("#materias");host.innerHTML="";
   if(!M.length)host.innerHTML='<article><p class="empty">Nenhuma competição da temporada atual com dados suficientes nesta coleta.</p></article>';
   M.forEach((m,i)=>host.appendChild(materia(m,i===0)));
-  if(M.length)player();
   arquivo();fontes();
   if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
 }
@@ -193,7 +191,6 @@ function materia(m,hero){
   const P=m.texto.paragrafos||[];
   a.innerHTML=`<div class="kick">${hero?'<span class="tag top">Tópico do dia</span>':""}${m.nova&&!hero?'<span class="tag nova">Nova</span>':""}<span class="tag kk">${esc(m.kicker)}</span><span class="tag">${esc(m.temporada)}</span>${selo(m.situacao)}</div>
     <h2>${esc(m.texto.titulo)}</h2>${m.texto.linha_fina?`<p class="fina">${esc(m.texto.linha_fina)}</p>`:""}
-    ${hero?playerHTML():""}
     <div class="nums">${(m.numeros||[]).map(n=>`<div class="num"><div class="k">${esc(n.rotulo)}</div><div class="v">${esc(n.valor)}</div><div class="d">${esc(n.detalhe||"")}</div></div>`).join("")}</div>`;
   const graf=(m.graficos||[]).filter(g=>g!=="numeros");
   const addP=ps=>{if(!ps.length)return;const d=document.createElement("div");d.className="texto";d.innerHTML=ps.map(p=>`<p>${esc(p)}</p>`).join("");a.appendChild(d)};
@@ -349,30 +346,6 @@ function gDominio(box,R){
     if(a)txt(s,{x:left+4,y:y+rowH/2+4,fill:"#0b0c0d","font-size":10.5,"font-weight":600},String(a));if(b)txt(s,{x:left+bw-4,y:y+rowH/2+4,"text-anchor":"end",fill:"#0b0c0d","font-size":10.5,"font-weight":600},String(b));
     hover(el("rect",{x:0,y,width:W,height:rowH,fill:"transparent"},s),`<b>${esc(j.mandante)} ${j.gm}–${j.gv} ${esc(j.visitante)}</b><br><span class="m">${esc(j.liga)} · ${j.data}</span><br>Chutes: ${j.chutes[0]} x ${j.chutes[1]} · no alvo: ${a} x ${b}<br>Posse: ${j.posse[0]??"—"}% x ${j.posse[1]??"—"}%${j.xg?`<br>xG: ${fmt(j.xg[0],2)} x ${fmt(j.xg[1],2)}`:""}`)});
   box.innerHTML=`<div class="legend"><span><i style="background:${SER[0]}"></i>Chutes no alvo do mandante</span><span><i style="background:${SER[1]}"></i>do visitante</span><span><i style="background:rgba(242,193,78,.5)"></i>Venceu quem produziu menos</span></div>`;box.appendChild(s);
-}
-
-/* ---------- player ---------- */
-function playerHTML(){return `<div class="player"><button class="play" id="play" aria-label="Ouvir o resumo"><svg id="ico" width="22" height="22" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
-  <div><div class="lbl">Ouça · resumo em áudio de até 4 min</div><div class="bar" id="pbar" role="slider" aria-label="Posição do áudio" tabindex="0"><i id="pfill"></i></div>
-  <div class="ptime"><span id="pcur">0:00</span><span id="pdur">—</span></div>
-  <div class="ptools"><button class="btn" data-rate="1" aria-pressed="true">1×</button><button class="btn" data-rate="1.25">1,25×</button><button class="btn" data-rate="1.5">1,5×</button><span class="tag" id="pmotor"></span></div>
-  <details class="rot"><summary>Ler o roteiro</summary><div id="roteiro"></div></details></div></div>`}
-function player(){
-  const a=$("#audio"),ico=$("#ico");if(!ico)return;$("#roteiro").textContent=D.roteiro||"";
-  const file=D.audio&&D.audio.arquivo;let synth=!file,rate=1;
-  if(file){a.src=D.audio.arquivo+"?v="+encodeURIComponent(D.gerado_em);$("#pmotor").textContent="voz: "+D.audio.motor+(D.audio.antigo?" · áudio anterior":"")}else $("#pmotor").textContent="voz do navegador";
-  const setIco=p=>ico.innerHTML=p?'<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>':'<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>';
-  const mmss=s=>isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"—";
-  a.onloadedmetadata=()=>$("#pdur").textContent=mmss(a.duration);
-  a.ontimeupdate=()=>{$("#pcur").textContent=mmss(a.currentTime);$("#pfill").style.width=(a.currentTime/a.duration*100||0)+"%"};
-  a.onplay=()=>setIco(1);a.onpause=()=>setIco(0);a.onended=()=>setIco(0);
-  $("#pbar").onclick=e=>{if(!a.duration)return;const r=e.currentTarget.getBoundingClientRect();a.currentTime=(e.clientX-r.left)/r.width*a.duration};
-  $("#pbar").onkeydown=e=>{if(e.key==="ArrowRight")a.currentTime+=10;if(e.key==="ArrowLeft")a.currentTime-=10};
-  document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{rate=+b.dataset.rate;a.playbackRate=rate;document.querySelectorAll("[data-rate]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-  $("#play").onclick=()=>{if(!synth){a.paused?a.play():a.pause();return}
-    if(speechSynthesis.speaking){speechSynthesis.cancel();setIco(0);return}
-    const u=new SpeechSynthesisUtterance(D.roteiro||"");u.lang="pt-BR";u.rate=rate;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("pt-BR"));if(v)u.voice=v;u.onend=()=>setIco(0);speechSynthesis.speak(u);setIco(1)};
-  if("mediaSession" in navigator&&D.topico)navigator.mediaSession.metadata=new MediaMetadata({title:D.topico.titulo,artist:"Dados & Esportes",artwork:[{src:"icon-192.png",sizes:"192x192"}]});
 }
 
 /* ---------- arquivo (edições anteriores) ---------- */

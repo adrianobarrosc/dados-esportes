@@ -1,4 +1,4 @@
-name: Atualizar dados e áudio
+name: Atualizar dados
 
 on:
   # Sem cron do GitHub: as 3 atualizações diárias (07h17, 14h17 e 20h17, Brasília) vêm de uma
@@ -29,12 +29,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Dependências
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q edge-tts
-
-      - name: Coletar, analisar e gerar áudio
+      - name: Coletar e analisar
         env:
           # aceita variações comuns de nome para cada segredo
           THESPORTSDB_KEY: ${{ secrets.THESPORTSDB_KEY || secrets.THESPORTSDB_API_KEY || secrets.TSDB_KEY }}
@@ -50,7 +45,7 @@ jobs:
         run: |
           git config user.name "dados-esportes-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data audio
+          git add -A data
           git diff --cached --quiet && echo "Sem mudanças" && exit 0
           git commit -m "Atualização $(TZ=America/Sao_Paulo date +'%d/%m/%Y %H:%M')"
           git pull --rebase -X ours origin main || true
