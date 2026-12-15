@@ -7,105 +7,108 @@ out = {"_segredos_presentes": {k: bool(os.getenv(k)) for k in
        ("THESPORTSDB_KEY", "API_SPORTS_KEY", "BALLDONTLIE_KEY", "API_FUTEBOL_KEY")}}
 
 
-def hit(nome, url, headers=None, campos=None):
-    h = {"User-Agent": "dados-esportes-sonda/1.0", **(headers or {})}
+def get(nome, url):
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40) as r:
-            raw = r.read().decode("utf-8", "replace"); code = r.status
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 dados-esportes-sonda/1.0"})
+        with urllib.request.urlopen(req, timeout=40) as r:
+            return json.loads(r.read().decode("utf-8", "replace"))
     except urllib.error.HTTPError as e:
-        raw = e.read().decode("utf-8", "replace")[:400]; code = e.code
+        out[nome] = {"code": e.code, "texto": e.read().decode("utf-8", "replace")[:300]}
     except Exception as e:
-        out[nome] = {"erro": str(e)[:200]}; return None
-    try:
-        js = json.loads(raw)
-    except Exception:
-        out[nome] = {"code": code, "texto": raw[:300]}; return None
-    info = {"code": code}
-    if isinstance(js, dict):
-        info["chaves"] = list(js.keys())[:12]
-        for k, v in js.items():
-            if isinstance(v, list):
-                info[f"n_{k}"] = len(v)
-                if v and campos:
-                    info[f"ex_{k}"] = [{c: x.get(c) for c in campos} for x in v[:3] if isinstance(x, dict)]
-                    info[f"ult_{k}"] = [{c: x.get(c) for c in campos} for x in v[-2:] if isinstance(x, dict)]
-                elif v:
-                    info[f"ex_{k}"] = json.dumps(v[0], ensure_ascii=False)[:600]
-            elif k in ("errors", "message", "results", "paging", "meta", "parameters"):
-                info[k] = json.dumps(v, ensure_ascii=False)[:300]
+        out[nome] = {"erro": str(e)[:200]}
+    return None
+
+
+E = "https://site.api.espn.com/apis"
+
+
+def standings(nome, url):
+    js = get(nome, url)
+    if js is None:
+        return
+    grupos = js.get("children") or [js]
+    ents = []
+    for g in grupos:
+        for sub in g.get("children") or [g]:
+            ents += (sub.get("standings") or {}).get("entries") or []
+    info = {"chaves": list(js.keys())[:10], "season": js.get("seasons") and js["seasons"][:1],
+            "n_grupos": len(grupos), "n_times": len(ents)}
+    if ents:
+        e = ents[0]
+        info["ex_time"] = e["team"].get("displayName")
+        info["stats"] = {s.get("name"): s.get("value", s.get("displayValue")) for s in e.get("stats", [])}
     out[nome] = info
-    return js
 
 
-T = f"https://www.thesportsdb.com/api/v1/json/{os.getenv('THESPORTSDB_KEY') or '123'}"
-EV = ["strEvent", "dateEvent", "intRound", "strSeason", "intHomeScore", "intAwayScore", "strStatus", "idLeague", "strLeague"]
+def scoreboard(nome, url):
+    js = get(nome, url)
+    if js is None:
+        return
+    evs = js.get("events") or []
+    info = {"n_eventos": len(evs), "liga": [l.get("name") for l in js.get("leagues", [])][:1],
+            "temporada": [l.get("season", {}).get("year") for l in js.get("leagues", [])][:1]}
+    fin = [e for e in evs if e.get("status", {}).get("type", {}).get("completed")]
+    info["n_finalizados"] = len(fin)
+    if evs:
+        info["datas"] = [evs[0].get("date"), evs[-1].get("date")]
+    for e in fin[-3:]:
+        c = e["competitions"][0]
+        info.setdefault("ex", []).append({
+            "nome": e.get("name"), "data": e.get("date"), "season": e.get("season"),
+            "placar": [(x.get("homeAway"), x["team"].get("displayName"), x.get("score"), x.get("winner")) for x in c["competitors"]],
+            "notas": [n.get("headline") for n in c.get("notes", [])][:1],
+            "stats_keys": [s.get("name") for s in (c["competitors"][0].get("statistics") or [])][:12]})
+    out[nome] = info
 
 
-def th(nome, url, campos=EV):
-    r = hit(nome, url, campos=campos); time.sleep(2.5); return r
+# Ligas americanas: classificação (vitórias, derrotas, pontos pró e contra)
+for nome, sp, lg in (("nfl", "football", "nfl"), ("nba", "basketball", "nba"),
+                     ("mlb", "baseball", "mlb"), ("nhl", "hockey", "nhl")):
+    standings(f"espn_tab_{nome}", f"{E}/v2/sports/{sp}/{lg}/standings")
+    time.sleep(1)
+standings("espn_tab_mlb2026", f"{E}/v2/sports/baseball/mlb/standings?season=2026")
 
+# Futebol: temporada inteira numa chamada
+for nome, lg, d in (("ucl", "uefa.champions", "20260801-20261231"), ("uel", "uefa.europa", "20260801-20261231"),
+                    ("uecl", "uefa.europa.conf", "20260801-20261231"), ("serieb", "bra.2", "20260301-20261231"),
+                    ("amistosos", "fifa.friendly", "20260801-20261231"), ("nations", "uefa.nations", "20260801-20261231"),
+                    ("conmebol_elim", "fifa.worldq.conmebol", "20260801-20261231"),
+                    ("uefa_elim", "fifa.worldq.uefa", "20260801-20261231")):
+    scoreboard(f"espn_jogos_{nome}", f"{E}/site/v2/sports/soccer/{lg}/scoreboard?dates={d}&limit=1000")
+    time.sleep(1)
+standings("espn_tab_ucl", f"{E}/v2/sports/soccer/uefa.champions/standings")
+standings("espn_tab_serieb", f"{E}/v2/sports/soccer/bra.2/standings")
+scoreboard("espn_jogos_nfl", f"{E}/site/v2/sports/football/nfl/scoreboard?dates=20260901-20261231&limit=1000")
+scoreboard("espn_jogos_nhl", f"{E}/site/v2/sports/hockey/nhl/scoreboard?dates=20261201-20261214&limit=1000")
 
-# temporada corrente de cada liga candidata
-LG = {"UCL": 4480, "UEL": 4481, "UECL": 5071, "SerieB": 4404, "NFL": 4391, "NBA": 4387, "MLB": 4424,
-      "NHL": 4380, "F1": 4370, "NationsLeague": 4490, "Amistosos": 4396, "EliminatoriasUEFA": 4502,
-      "EliminatoriasCONMEBOL": 4501, "CopaDoMundo": 4429}
-for nome, i in LG.items():
-    th(f"liga_{nome}", f"{T}/lookupleague.php?id={i}", ["idLeague", "strLeague", "strSport", "strCurrentSeason", "strCountry"])
+# F1: Jolpica (sucessora da Ergast)
+J = "https://api.jolpi.ca/ergast/f1"
+js = get("f1_pilotos", f"{J}/2026/driverStandings.json")
+if js:
+    L = js["MRData"]["StandingsTable"]["StandingsLists"]
+    out["f1_pilotos"] = {"n_listas": len(L), "rodada": L and L[0].get("round"),
+                         "top3": L and [(d["Driver"]["familyName"], d["points"], d["wins"]) for d in L[0]["DriverStandings"][:3]]}
+time.sleep(1)
+js = get("f1_resultados", f"{J}/2026/results.json?limit=100")
+if js:
+    M = js["MRData"]
+    R = M["RaceTable"]["Races"]
+    out["f1_resultados"] = {"total": M.get("total"), "n_corridas_pagina": len(R),
+                            "ex": R and {"corrida": R[0]["raceName"], "res0": {k: R[0]["Results"][0].get(k) for k in ("position", "grid", "points", "status")}}}
+time.sleep(1)
+js = get("f1_quali", f"{J}/2026/qualifying.json?limit=5")
+if js:
+    out["f1_quali"] = {"total": js["MRData"].get("total")}
 
-# rodadas
-th("rod_UCL_1", f"{T}/eventsround.php?id=4480&r=1&s=2026-2027")
-th("rod_UCL_6", f"{T}/eventsround.php?id=4480&r=6&s=2026-2027")
-th("rod_UEL_6", f"{T}/eventsround.php?id=4481&r=6&s=2026-2027")
-th("rod_UECL_5", f"{T}/eventsround.php?id=5071&r=5&s=2026-2027")
-th("rod_SerieB_38", f"{T}/eventsround.php?id=4404&r=38&s=2026")
-th("rod_SerieB_1", f"{T}/eventsround.php?id=4404&r=1&s=2026")
-th("rod_NFL_14", f"{T}/eventsround.php?id=4391&r=14&s=2026")
-th("rod_NFL_1", f"{T}/eventsround.php?id=4391&r=1&s=2026")
-th("rod_NHL_1", f"{T}/eventsround.php?id=4380&r=1&s=2026-2027")
-th("rod_NBA_1", f"{T}/eventsround.php?id=4387&r=1&s=2026-2027")
-th("rod_F1_1", f"{T}/eventsround.php?id=4370&r=1&s=2026")
-# temporada inteira (limite do plano gratuito?)
-for nome, i, s in (("NHL", 4380, "2026-2027"), ("MLB", 4424, "2026"), ("F1", 4370, "2026"),
-                   ("NBA", 4387, "2026-2027"), ("NationsLeague", 4490, "2026-2027"), ("Amistosos", 4396, "2026")):
-    th(f"temp_{nome}", f"{T}/eventsseason.php?id={i}&s={s}")
-# últimos eventos e dia
-th("past_NHL", f"{T}/eventspastleague.php?id=4380")
-th("past_F1", f"{T}/eventspastleague.php?id=4370")
-th("day_NHL", f"{T}/eventsday.php?d=2026-12-13&l=4380")
-th("day_soccer_1114", f"{T}/eventsday.php?d=2026-11-14&s=Soccer")
-th("tab_UCL", f"{T}/lookuptable.php?l=4480&s=2026-2027", ["intRank", "strTeam", "intPoints", "intPlayed", "strForm"])
-th("tab_NHL", f"{T}/lookuptable.php?l=4380&s=2026-2027", ["intRank", "strTeam", "intPoints", "intPlayed", "intWin"])
-th("res_F1", f"{T}/eventresults.php?id=2232958", None)
-
-# API-SPORTS: outros esportes (mesma chave)
-k = os.getenv("API_SPORTS_KEY")
-if k:
-    H = {"x-apisports-key": k}
-    for nome, url in (
-        ("as_nfl_games", "https://v1.american-football.api-sports.io/games?league=1&season=2026"),
-        ("as_nhl_games", "https://v1.hockey.api-sports.io/games?league=57&season=2026"),
-        ("as_mlb_games", "https://v1.baseball.api-sports.io/games?league=1&season=2026"),
-        ("as_f1_drivers", "https://v1.formula-1.api-sports.io/rankings/drivers?season=2026"),
-        ("as_f1_races", "https://v1.formula-1.api-sports.io/races?season=2026&type=race"),
-        ("as_nba_games", "https://v2.nba.api-sports.io/games?season=2026"),
-        ("as_ucl_fix", "https://v3.football.api-sports.io/fixtures?league=2&season=2026"),
-        ("as_serieb_fix", "https://v3.football.api-sports.io/fixtures?league=72&season=2026"),
-        ("as_nations_fix", "https://v3.football.api-sports.io/fixtures?league=5&season=2026"),
-        ("as_status", "https://v3.football.api-sports.io/status"),
-    ):
-        hit(nome, url, H)
-        time.sleep(1)
-
-# BALLDONTLIE: NBA e outras ligas
+# BALLDONTLIE (se a chave chegar)
 b = os.getenv("BALLDONTLIE_KEY")
 if b:
-    H = {"Authorization": b}
-    for nome, url in (("bdl_nba", "https://api.balldontlie.io/v1/games?seasons[]=2026&per_page=5"),
-                      ("bdl_nfl", "https://api.balldontlie.io/nfl/v1/games?seasons[]=2026&per_page=5"),
-                      ("bdl_mlb", "https://api.balldontlie.io/mlb/v1/games?seasons[]=2026&per_page=5"),
-                      ("bdl_nhl", "https://api.balldontlie.io/nhl/v1/games?seasons[]=2026&per_page=5")):
-        hit(nome, url, H)
-        time.sleep(13)  # plano gratuito: 5 chamadas por minuto
+    try:
+        req = urllib.request.Request("https://api.balldontlie.io/v1/games?seasons[]=2026&per_page=5", headers={"Authorization": b})
+        with urllib.request.urlopen(req, timeout=40) as r:
+            out["bdl_nba"] = {"code": r.status, "meta": json.loads(r.read()).get("meta")}
+    except Exception as e:
+        out["bdl_nba"] = {"erro": str(e)[:200]}
 
 Path("data").mkdir(exist_ok=True)
 Path("data/sonda.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
