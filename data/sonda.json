@@ -1,77 +1,415 @@
 {
- "tsdb_round_PL16": {
+ "_segredos_presentes": {
+  "THESPORTSDB_KEY": false,
+  "API_SPORTS_KEY": true,
+  "BALLDONTLIE_KEY": false,
+  "API_FUTEBOL_KEY": true
+ },
+ "liga_UCL": {
   "code": 200,
   "chaves": [
-   "events"
+   "leagues"
   ],
-  "n_events": 10,
-  "ex_events": "{\"idEvent\": \"2494150\", \"idAPIfootball\": \"1557518\", \"strTimestamp\": \"2026-12-19T15:00:00\", \"strEvent\": \"Bournemouth vs Coventry City\", \"strEventAlternate\": \"Coventry City @ Bournemouth\", \"strFilename\": \"English Premier League 2026-12-19 Bournemouth vs Coventry City\", \"strSport\": \"Soccer\", \"idLeague\": \"4328\", \"strLeague\": \"English Premier League\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png\", \"strSeason\": \"2026-2027\", \"strDescriptionEN\": \"\", \"strHomeTeam\": \"Bournemouth\", \"strAwayTeam\": \"Coventry City\", \"intHomeScore\": null, \"intHomeScoreExtra\": null, \"intAwayScoreExtra\": null, \"intRound\": \"16\", \"intAwayScore\": null, \"intSpectators\": null, \"strOf"
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4480",
+    "strLeague": "UEFA Champions League",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "Europe"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4480",
+    "strLeague": "UEFA Champions League",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "Europe"
+   }
+  ]
  },
- "tsdb_round_PL1": {
+ "liga_UEL": {
   "code": 200,
   "chaves": [
-   "events"
+   "leagues"
   ],
-  "n_events": 10,
-  "ex_events": "{\"idEvent\": \"2494000\", \"idAPIfootball\": \"1557367\", \"strTimestamp\": \"2026-08-21T19:00:00\", \"strEvent\": \"Arsenal vs Coventry City\", \"strEventAlternate\": \"Coventry City @ Arsenal\", \"strFilename\": \"English Premier League 2026-08-21 Arsenal vs Coventry City\", \"strSport\": \"Soccer\", \"idLeague\": \"4328\", \"strLeague\": \"English Premier League\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/gasy9d1737743125.png\", \"strSeason\": \"2026-2027\", \"strDescriptionEN\": \"Reigning champions Arsenal host newly promoted Championship winners Coventry City at Emirates Stadium to open the 2026–27 Premier League season.  The primary hurdle for Mikel Arteta's side is maintaining sharp rhythm and b"
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4481",
+    "strLeague": "UEFA Europa League",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "Europe"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4481",
+    "strLeague": "UEFA Europa League",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "Europe"
+   }
+  ]
  },
- "tsdb_round_BR38": {
+ "liga_UECL": {
   "code": 200,
   "chaves": [
-   "events"
+   "leagues"
   ],
-  "n_events": 10,
-  "ex_events": "{\"idEvent\": \"2398561\", \"idAPIfootball\": \"1492480\", \"strTimestamp\": \"2026-12-03T00:30:00\", \"strEvent\": \"Athletico Paranaense vs São Paulo\", \"strEventAlternate\": \"São Paulo @ Athletico Paranaense\", \"strFilename\": \"Brazilian Serie A 2026-12-03 Athletico Paranaense vs São Paulo\", \"strSport\": \"Soccer\", \"idLeague\": \"4351\", \"strLeague\": \"Brazilian Serie A\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/lywv7t1766787179.png\", \"strSeason\": \"2026\", \"strDescriptionEN\": \"\", \"strHomeTeam\": \"Athletico Paranaense\", \"strAwayTeam\": \"São Paulo\", \"intHomeScore\": \"1\", \"intHomeScoreExtra\": null, \"intAwayScoreExtra\": null, \"intRound\": \"38\", \"intAwayScore\": \"1\", \"intSpectators\": null, \"st"
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "5071",
+    "strLeague": "UEFA Conference League",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "Europe"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "5071",
+    "strLeague": "UEFA Conference League",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "Europe"
+   }
+  ]
  },
- "tsdb_round_BR20": {
+ "liga_SerieB": {
   "code": 200,
   "chaves": [
-   "events"
+   "leagues"
   ],
-  "n_events": 10,
-  "ex_events": "{\"idEvent\": \"2398381\", \"idAPIfootball\": \"1492300\", \"strTimestamp\": \"2026-07-25T21:30:00\", \"strEvent\": \"Athletico Paranaense vs Internacional\", \"strEventAlternate\": \"Internacional @ Athletico Paranaense\", \"strFilename\": \"Brazilian Serie A 2026-07-25 Athletico Paranaense vs Internacional\", \"strSport\": \"Soccer\", \"idLeague\": \"4351\", \"strLeague\": \"Brazilian Serie A\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/lywv7t1766787179.png\", \"strSeason\": \"2026\", \"strDescriptionEN\": \"\", \"strHomeTeam\": \"Athletico Paranaense\", \"strAwayTeam\": \"Internacional\", \"intHomeScore\": \"2\", \"intHomeScoreExtra\": null, \"intAwayScoreExtra\": null, \"intRound\": \"20\", \"intAwayScore\": \"0\", \"intSpecta"
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4404",
+    "strLeague": "Brazilian Serie B",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026",
+    "strCountry": "Brazil"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4404",
+    "strLeague": "Brazilian Serie B",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026",
+    "strCountry": "Brazil"
+   }
+  ]
  },
- "tsdb_day_NBA": {
+ "liga_NFL": {
   "code": 200,
   "chaves": [
-   "events"
+   "leagues"
   ],
-  "n_events": 3,
-  "ex_events": "{\"idEvent\": \"2601991\", \"idAPIfootball\": \"519859\", \"strTimestamp\": \"2026-12-13T00:00:00\", \"strEvent\": \"Washington Wizards vs Charlotte Hornets\", \"strEventAlternate\": \"Charlotte Hornets @ Washington Wizards\", \"strFilename\": \"NBA 2026-12-13 Washington Wizards vs Charlotte Hornets\", \"strSport\": \"Basketball\", \"idLeague\": \"4387\", \"strLeague\": \"NBA\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png\", \"strSeason\": \"2026-2027\", \"strDescriptionEN\": \"\", \"strHomeTeam\": \"Washington Wizards\", \"strAwayTeam\": \"Charlotte Hornets\", \"intHomeScore\": \"90\", \"intHomeScoreExtra\": null, \"intAwayScoreExtra\": null, \"intRound\": \"0\", \"intAwayScore\": \"96\", \"intSpectators\": null"
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4391",
+    "strLeague": "NFL",
+    "strSport": "American Football",
+    "strCurrentSeason": "2026",
+    "strCountry": "United States"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4391",
+    "strLeague": "NFL",
+    "strSport": "American Football",
+    "strCurrentSeason": "2026",
+    "strCountry": "United States"
+   }
+  ]
  },
- "tsdb_day_soccer": {
+ "liga_NBA": {
   "code": 200,
   "chaves": [
-   "events"
+   "leagues"
   ],
-  "n_events": 3,
-  "ex_events": "{\"idEvent\": \"2399223\", \"idAPIfootball\": \"1494828\", \"strTimestamp\": \"2026-12-13T16:00:00\", \"strEvent\": \"Bodø/Glimt vs Sarpsborg 08\", \"strEventAlternate\": \"Sarpsborg 08 @ Bodø/Glimt\", \"strFilename\": \"Norwegian Eliteserien 2026-12-13 Bodø/Glimt vs Sarpsborg 08\", \"strSport\": \"Soccer\", \"idLeague\": \"4358\", \"strLeague\": \"Norwegian Eliteserien\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/owo80l1512822583.png\", \"strSeason\": \"2026\", \"strDescriptionEN\": \"\", \"strHomeTeam\": \"Bodø/Glimt\", \"strAwayTeam\": \"Sarpsborg 08\", \"intHomeScore\": \"1\", \"intHomeScoreExtra\": null, \"intAwayScoreExtra\": null, \"intRound\": \"30\", \"intAwayScore\": \"0\", \"intSpectators\": null, \"strOfficial\": \"\", \"str"
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4387",
+    "strLeague": "NBA",
+    "strSport": "Basketball",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "United States"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4387",
+    "strLeague": "NBA",
+    "strSport": "Basketball",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "United States"
+   }
+  ]
  },
- "tsdb_stats": {
+ "liga_MLB": {
   "code": 200,
   "chaves": [
-   "eventstats"
+   "leagues"
   ],
-  "n_eventstats": 5,
-  "ex_eventstats": "{\"idStatistic\": \"860990\", \"idEvent\": \"2494147\", \"idApiFootball\": \"1557512\", \"strEvent\": \"Hull City vs Tottenham Hotspur\", \"strStat\": \"Passes accurate\", \"intHome\": \"66\", \"intAway\": \"337\"}"
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4424",
+    "strLeague": "MLB",
+    "strSport": "Baseball",
+    "strCurrentSeason": "2026",
+    "strCountry": "United States"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4424",
+    "strLeague": "MLB",
+    "strSport": "Baseball",
+    "strCurrentSeason": "2026",
+    "strCountry": "United States"
+   }
+  ]
  },
- "tsdb_table_NBA": {
-  "code": 200,
-  "texto": ""
- },
- "tsdb_season_UCL": {
+ "liga_NHL": {
   "code": 200,
   "chaves": [
-   "events"
+   "leagues"
   ],
-  "n_events": 15,
-  "ex_events": "{\"idEvent\": \"2491731\", \"strEvent\": \"Víkingur Reykjavík vs Győri ETO\", \"strEventAlternate\": \"Győri ETO @ Víkingur Reykjavík\", \"strSeason\": \"2026-2027\", \"idLeague\": \"4480\", \"strLeague\": \"UEFA Champions League\", \"strLeagueBadge\": \"https://r2.thesportsdb.com/images/media/league/badge/facv1u1742998896.png\", \"strSport\": \"Soccer\", \"strHomeTeam\": \"Víkingur Reykjavík\", \"strAwayTeam\": \"Győri ETO\", \"idHomeTeam\": \"137974\", \"idAwayTeam\": \"134314\", \"intRound\": \"1\", \"intHomeScore\": \"1\", \"intAwayScore\": \"0\", \"strTimestamp\": \"2026-07-07T19:00:00\", \"dateEvent\": \"2026-07-07\", \"dateEventLocal\": \"2026-07-07\", \"strTime\": \"19:00:00\", \"strTimeLocal\": \"19:00:00\", \"strHomeTeamBadge\": \"https://r2.thesportsdb.com/image"
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4380",
+    "strLeague": "NHL",
+    "strSport": "Ice Hockey",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "International"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4380",
+    "strLeague": "NHL",
+    "strSport": "Ice Hockey",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "International"
+   }
+  ]
  },
- "tsdb_table_UCL": {
+ "liga_F1": {
   "code": 200,
-  "texto": ""
+  "chaves": [
+   "leagues"
+  ],
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4370",
+    "strLeague": "Formula 1",
+    "strSport": "Motorsport",
+    "strCurrentSeason": "2026",
+    "strCountry": "Worldwide"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4370",
+    "strLeague": "Formula 1",
+    "strSport": "Motorsport",
+    "strCurrentSeason": "2026",
+    "strCountry": "Worldwide"
+   }
+  ]
  },
- "as_date_1213": {
+ "liga_NationsLeague": {
+  "code": 200,
+  "chaves": [
+   "leagues"
+  ],
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4490",
+    "strLeague": "UEFA Nations League",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "Europe"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4490",
+    "strLeague": "UEFA Nations League",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "Europe"
+   }
+  ]
+ },
+ "liga_Amistosos": {
+  "code": 200,
+  "chaves": [
+   "leagues"
+  ],
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4396",
+    "strLeague": "English League 1",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "England"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4396",
+    "strLeague": "English League 1",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2026-2027",
+    "strCountry": "England"
+   }
+  ]
+ },
+ "liga_EliminatoriasUEFA": {
+  "code": 200,
+  "chaves": [
+   "leagues"
+  ],
+  "n_leagues": 1,
+  "ex_leagues": [
+   {
+    "idLeague": "4502",
+    "strLeague": "UEFA European Championships",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2024",
+    "strCountry": "Europe"
+   }
+  ],
+  "ult_leagues": [
+   {
+    "idLeague": "4502",
+    "strLeague": "UEFA European Championships",
+    "strSport": "Soccer",
+    "strCurrentSeason": "2024",
+    "strCountry": "Europe"
+   }
+  ]
+ },
+ "liga_EliminatoriasCONMEBOL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "liga_CopaDoMundo": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_UCL_1": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_UCL_6": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_UEL_6": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_UECL_5": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_SerieB_38": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_SerieB_1": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_NFL_14": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_NFL_1": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_NHL_1": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_NBA_1": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "rod_F1_1": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "temp_NHL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "temp_MLB": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "temp_F1": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "temp_NBA": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "temp_NationsLeague": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "temp_Amistosos": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "past_NHL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "past_F1": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "day_NHL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "day_soccer_1114": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tab_UCL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "tab_NHL": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "res_F1": {
+  "code": 429,
+  "texto": "error code: 1015\n"
+ },
+ "as_nfl_games": {
   "code": 200,
   "chaves": [
    "get",
@@ -81,69 +419,13 @@
    "paging",
    "response"
   ],
-  "n_errors": 0,
-  "results": "834",
-  "paging": "{\"current\": 1, \"total\": 1}",
-  "n_response": 834,
-  "ex_response": "{\"fixture\": {\"id\": 1653407, \"referee\": null, \"timezone\": \"UTC\", \"date\": \"2026-12-13T00:00:00+00:00\", \"timestamp\": 1797120000, \"periods\": {\"first\": 1797120000, \"second\": 1797123600}, \"venue\": {\"id\": null, \"name\": null, \"city\": null}, \"status\": {\"long\": \"Match Finished\", \"short\": \"FT\", \"elapsed\": 90, \"extra\": 11}}, \"league\": {\"id\": 370, \"name\": \"Primera Division\", \"country\": \"El-Salvador\", \"logo\": \"https://media.api-sports.io/football/leagues/370.png\", \"flag\": \"https://media.api-sports.io/flags/sv.svg\", \"season\": 2026, \"round\": \"Semi-finals\", \"standings\": true}, \"teams\": {\"home\": {\"id\": 4303, \"name\": \"Firpo\", \"logo\": \"https://media.api-sports.io/football/teams/4303.png\", \"winner\": true}, \"away"
- },
- "as_date_ligas": [
-  "Bundesliga|78",
-  "Eredivisie|88",
-  "La Liga|140",
-  "Ligue 1|61",
-  "Premier League|39",
-  "Primeira Liga|94",
-  "Serie A|135"
- ],
- "as_stats_fix": {
-  "code": 200,
-  "chaves": [
-   "get",
-   "parameters",
-   "errors",
-   "results",
-   "paging",
-   "response"
-  ],
-  "n_errors": 0,
-  "results": "2",
-  "paging": "{\"current\": 1, \"total\": 1}",
-  "n_response": 2,
-  "ex_response": "{\"team\": {\"id\": 42, \"name\": \"Arsenal\", \"logo\": \"https://media.api-sports.io/football/teams/42.png\"}, \"statistics\": [{\"type\": \"Shots on Goal\", \"value\": 8}, {\"type\": \"Shots off Goal\", \"value\": 2}, {\"type\": \"Total Shots\", \"value\": 13}, {\"type\": \"Blocked Shots\", \"value\": 3}, {\"type\": \"Shots insidebox\", \"value\": 11}, {\"type\": \"Shots outsidebox\", \"value\": 2}, {\"type\": \"Fouls\", \"value\": 6}, {\"type\": \"Corner Kicks\", \"value\": 5}, {\"type\": \"Offsides\", \"value\": 2}, {\"type\": \"Ball Possession\", \"value\": \"54%\"}, {\"type\": \"Yellow Cards\", \"value\": 0}, {\"type\": \"Red Cards\", \"value\": null}, {\"type\": \"Goalkeeper Saves\", \"value\": 2}, {\"type\": \"Total passes\", \"value\": 497}, {\"type\": \"Passes accurate\", \"value\": 4"
- },
- "as_events_fix": {
-  "code": 200,
-  "chaves": [
-   "get",
-   "parameters",
-   "errors",
-   "results",
-   "paging",
-   "response"
-  ],
-  "n_errors": 0,
-  "results": "17",
-  "paging": "{\"current\": 1, \"total\": 1}",
-  "n_response": 17,
-  "ex_response": "{\"time\": {\"elapsed\": 9, \"extra\": null}, \"team\": {\"id\": 42, \"name\": \"Arsenal\", \"logo\": \"https://media.api-sports.io/football/teams/42.png\"}, \"player\": {\"id\": 978, \"name\": \"K. Havertz\"}, \"assist\": {\"id\": null, \"name\": null}, \"type\": \"Goal\", \"detail\": \"Penalty\", \"comments\": null}"
- },
- "as_date_1101": {
-  "code": 200,
-  "chaves": [
-   "get",
-   "parameters",
-   "errors",
-   "results",
-   "paging",
-   "response"
-  ],
-  "errors": "{\"plan\": \"Free plans do not have access to this date, try from 2026-12-13 to 2026-12-15.\"}",
+  "parameters": "{\"league\": \"1\", \"season\": \"2026\"}",
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
   "results": "0",
   "paging": "{\"current\": 1, \"total\": 1}",
   "n_response": 0
  },
- "as_date_0901": {
+ "as_nhl_games": {
   "code": 200,
   "chaves": [
    "get",
@@ -153,12 +435,125 @@
    "paging",
    "response"
   ],
-  "errors": "{\"plan\": \"Free plans do not have access to this date, try from 2026-12-13 to 2026-12-15.\"}",
+  "parameters": "{\"league\": \"57\", \"season\": \"2026\"}",
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
   "results": "0",
   "paging": "{\"current\": 1, \"total\": 1}",
   "n_response": 0
  },
- "as_status2": {
+ "as_mlb_games": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "parameters": "{\"league\": \"1\", \"season\": \"2026\"}",
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
+ },
+ "as_f1_drivers": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "parameters": "{\"season\": \"2026\"}",
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
+ },
+ "as_f1_races": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "parameters": "{\"season\": \"2026\", \"type\": \"race\"}",
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
+ },
+ "as_nba_games": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "parameters": "{\"season\": \"2026\"}",
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
+ },
+ "as_ucl_fix": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "parameters": "{\"league\": \"2\", \"season\": \"2026\"}",
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
+ },
+ "as_serieb_fix": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "parameters": "{\"league\": \"72\", \"season\": \"2026\"}",
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
+ },
+ "as_nations_fix": {
+  "code": 200,
+  "chaves": [
+   "get",
+   "parameters",
+   "errors",
+   "results",
+   "paging",
+   "response"
+  ],
+  "parameters": "{\"league\": \"5\", \"season\": \"2026\"}",
+  "errors": "{\"plan\": \"Free plans do not have access to this season, try from 2022 to 2024.\"}",
+  "results": "0",
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
+ },
+ "as_status": {
   "code": 200,
   "chaves": [
    "get",
@@ -169,8 +564,9 @@
    "response"
   ],
   "n_parameters": 0,
-  "n_errors": 0,
+  "errors": "{\"access\": \"Your account is suspended, check on https://dashboard.api-football.com.\"}",
   "results": "0",
-  "paging": "{\"current\": 1, \"total\": 1}"
+  "paging": "{\"current\": 1, \"total\": 1}",
+  "n_response": 0
  }
 }
