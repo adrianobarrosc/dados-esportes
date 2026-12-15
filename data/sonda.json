@@ -648,9 +648,38 @@
  },
  "bdl_nba": {
   "code": 200,
-  "meta": {
-   "next_cursor": 21717859,
-   "per_page": 5
-  }
+  "n": 3,
+  "ex": "{\"id\": 21717855, \"date\": \"2026-10-20\", \"season\": 2026, \"status\": \"Final\", \"status_state\": \"final\", \"period\": 4, \"time\": \"Final\", \"postseason\": false, \"postponed\": false, \"home_team_score\": 121, \"visitor_team_score\": 113, \"datetime\": \"2026-10-20T19:00"
+ },
+ "bdl_nfl": {
+  "code": 200,
+  "n": 3,
+  "ex": "{\"id\": 1392216, \"updated_at\": \"2026-12-15T13:00:02.222Z\", \"visitor_team\": {\"id\": 1, \"conference\": \"AFC\", \"division\": \"EAST\", \"location\": \"New England\", \"name\": \"Patriots\", \"full_name\": \"New England Patriots\", \"abbreviation\": \"NE\"}, \"home_team\": {\"id\""
+ },
+ "bdl_nfl_standings": {
+  "code": 401,
+  "texto": "Unauthorized"
+ },
+ "bdl_mlb": {
+  "code": 200,
+  "n": 3,
+  "ex": "{\"id\": 5043938, \"home_team_name\": \"Baltimore Orioles\", \"away_team_name\": \"New York Yankees\", \"home_team\": {\"id\": 3, \"slug\": \"baltimore-orioles\", \"abbreviation\": \"BAL\", \"display_name\": \"Baltimore Orioles\", \"short_display_name\": \"Orioles\", \"name\": \"Ori"
+ },
+ "bdl_nhl": {
+  "code": 401,
+  "texto": "{\"error\":\"Unauthorized: This endpoint requires a Paid or Paid+ subscription\"}"
+ },
+ "bdl_epl": {
+  "code": 200,
+  "n": 0,
+  "ex": "null"
+ },
+ "bdl_ucl": {
+  "code": 404,
+  "texto": "{\"error\":\"Route not found\"}"
+ },
+ "bdl_nba_stats": {
+  "code": 401,
+  "texto": "Unauthorized"
  }
 }
