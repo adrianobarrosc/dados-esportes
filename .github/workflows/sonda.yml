@@ -1,4 +1,5 @@
 name: Sonda das APIs
+# (re)disparo: ligas do BALLDONTLIE
 on:
   workflow_dispatch:
   push:
