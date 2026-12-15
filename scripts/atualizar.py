@@ -22,9 +22,26 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
 from base import AUDIO, CACHE, DATA, NOW, ROOT, STATUS, TODAY, br, get_json, log, mark, pearson, pythag  # noqa: E402
+import espn  # noqa: E402
+import f1  # noqa: E402
 import materias  # noqa: E402
 import rodada_apisports  # noqa: E402
 import temporadas  # noqa: E402
+
+
+# ordem de prioridade das competições na página (depois das novidades); o que não está aqui vem no fim
+PRIORIDADE = [
+    "selecoes",
+    "espn-uefa.champions", "espn-uefa.europa", "espn-uefa.europa.conf",
+    "liga-4328",  # Premier League
+    "liga-4331",  # Bundesliga
+    "liga-4335",  # La Liga
+    "liga-4332",  # Serie A
+    "liga-4334",  # Ligue 1
+    "liga-4351",  # Brasileirão Série A
+    "espn-bra.2",  # Brasileirão Série B
+    "nfl", "nba", "mlb", "nhl", "f1",
+]
 
 
 def temporadas_nba():
@@ -383,7 +400,9 @@ def main():
     DATA.mkdir(exist_ok=True)
     (DATA / "historico").mkdir(exist_ok=True)
     sem_audio = "--sem-audio" in sys.argv
-    with cf.ThreadPoolExecutor(4) as ex:
+    with cf.ThreadPoolExecutor(6) as ex:
+        f_espn = ex.submit(espn.coletar)
+        f_f1 = ex.submit(f1.coletar)
         f_sb = ex.submit(coletar_statsbomb)
         f_bdl = ex.submit(coletar_balldontlie)
         f_af = ex.submit(comparacao_brasileirao_anterior)
@@ -391,6 +410,8 @@ def main():
         ligas, msgs, chamadas = temporadas.coletar_e_analisar()  # sequencial (limite de requisições)
         arquivo, nba, br_ant = f_sb.result(), f_bdl.result(), f_af.result()
         acervo, as_ok, as_msg, as_n = f_as.result()
+        tabs_espn, americanas, selecoes = f_espn.result()
+        formula1 = f_f1.result()
     mark("TheSportsDB", bool(ligas), "; ".join(msgs)[:300] + f" ({chamadas} chamadas)",
          sum(l["jogos_disputados"] for l in ligas))
     mark("API-SPORTS", as_ok, as_msg, as_n)
@@ -412,8 +433,19 @@ def main():
         mats.append(materias.materia_rodada(R))
     if nba:
         mats.append(materias.materia_nba(nba))
+    for T in tabs_espn:
+        mats.append(materias.materia_tabela(T))
+    for lid, N in americanas.items():
+        if lid == "nba" and nba:
+            continue  # NBA vem do BALLDONTLIE quando a chave funciona; a ESPN é a reserva
+        mats.append(materias.materia_americana(N))
+    if selecoes:
+        mats.append(materias.materia_selecoes(selecoes))
+    if formula1:
+        mats.append(materias.materia_f1(formula1))
+    prio = {mid: i for i, mid in enumerate(PRIORIDADE)}
     ordem = {"andamento": 0, "encerrada": 1}
-    mats.sort(key=lambda m: (ordem.get(m["situacao"], 2), -m["score"]))
+    mats.sort(key=lambda m: (prio.get(m["id"], len(prio)), ordem.get(m["situacao"], 2), -m["score"]))
 
     # ordem da página: matérias novas (ou com texto novo) sobem para o topo; as demais mantêm a ordem anterior.
     # A primeira da lista é o tópico do áudio, então a novidade mais forte é também a que vira áudio.
@@ -424,19 +456,15 @@ def main():
             prev = json.loads(lp.read_text())
         except Exception:  # noqa: BLE001
             prev = {}
-    anteriores = {m["id"]: (k, m) for k, m in enumerate(prev.get("materias") or [])}
+    anteriores = {m["id"]: m for m in prev.get("materias") or []}
     agora = NOW.isoformat(timespec="minutes")
     for m in mats:
-        k, pm = anteriores.get(m["id"], (None, None))
+        pm = anteriores.get(m["id"])
         m["nova"] = pm is None or pm.get("texto") != m["texto"]
         m["atualizada_em"] = agora if m["nova"] else (pm.get("atualizada_em") or prev.get("gerado_em") or agora)
-        m["_pos"] = k if k is not None else len(anteriores)
-    if anteriores:  # na primeira coleta tudo é novo: fica a ordem por força
-        novas = [m for m in mats if m["nova"]]  # já ordenadas por situação e força
-        velhas = sorted((m for m in mats if not m["nova"]), key=lambda m: m["_pos"])
-        mats = novas + velhas
-    for m in mats:
-        m.pop("_pos", None)
+    if anteriores:  # na primeira coleta tudo é novo: fica a ordem de prioridade
+        # novidades no topo; entre as novas e entre as demais vale a ordem de PRIORIDADE (mats já está nela)
+        mats = [m for m in mats if m["nova"]] + [m for m in mats if not m["nova"]]
     topico = mats[0] if mats else None
 
     texto_audio, audio = None, None
@@ -465,7 +493,7 @@ def main():
         "materias": mats,
         "roteiro": texto_audio,
         "audio": audio,
-        "ligas": ligas,
+        "ligas": ligas + tabs_espn,
         "rodada": R,
         "nba": nba,
         "arquivo": arquivo,

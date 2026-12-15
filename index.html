@@ -218,10 +218,12 @@ const FIG={
   sorte_nba:{t:()=>"Vitórias reais x expectativa pitagórica",s:()=>"Vitórias reais menos vitórias esperadas pelos pontos marcados e sofridos (expoente 13,91)"},
 };
 function figura(tipo,m,L,compacto){
-  const f=document.createElement("figure");const spec=FIG[tipo]||{t:()=>tipo,s:()=>""};
+  const f=document.createElement("figure");const B=/^barras\d$/.test(tipo)?(m.barras||[])[+tipo.slice(6)]:null;
+  const spec=B?{t:()=>B.titulo,s:()=>B.sub}:FIG[tipo]||{t:()=>tipo,s:()=>""};
   f.innerHTML=`<p class="ft">${esc(spec.t(m,L||{}))}</p><p class="fs">${esc(spec.s(L||{}))}</p>`;
   const box=document.createElement("div");f.appendChild(box);
   try{
+    if(B){gBarras(box,B.rows,compacto,B.casas??1)}else
     ({corrida:()=>gCorrida(box,L),
       sorte:()=>gBarras(box,L.sorte.map(s=>({n:s.time,v:s.dif,tip:`<b>${esc(s.time)}</b><br>${s.pts} pontos · esperados ${fmt(s.esperados)}<br><span class="m">Saldo ${s.gp}–${s.gc} em ${s.j} jogos</span>`})),compacto),
       momento:()=>gMomento(box,L),
@@ -229,7 +231,7 @@ function figura(tipo,m,L,compacto){
       quadrante:()=>gQuadrante(box,L),placares:()=>gPlacares(box,L),mando:()=>gMando(box,L),dominio:()=>gDominio(box,D.rodada),
       sorte_nba:()=>gBarras(box,D.nba.sorte.map(s=>({n:s.time,v:s.dif,tip:`<b>${esc(s.time)}</b><br>${s.v}V ${s.d}D · esperadas ${fmt(s.esperadas)}<br><span class="m">${s.pf} pró · ${s.pa} contra</span>`})),compacto)}[tipo]||(()=>{}))();
   }catch(e){console.error(tipo,e);box.innerHTML='<p class="empty">Gráfico indisponível nesta coleta.</p>'}
-  const cap=document.createElement("figcaption");cap.textContent=tipo==="dominio"?"Fonte: API-SPORTS":tipo==="sorte_nba"?"Fonte: BALLDONTLIE":`Fonte: TheSportsDB · ${L?L.liga+" "+L.temporada:""}`;f.appendChild(cap);
+  const cap=document.createElement("figcaption");cap.textContent=tipo==="dominio"?"Fonte: API-SPORTS":tipo==="sorte_nba"?"Fonte: BALLDONTLIE":(B||m.tipo!=="liga")?`Fonte: ${m.fonte}`:`Fonte: TheSportsDB · ${L?L.liga+" "+L.temporada:""}`;f.appendChild(cap);
   return f;
 }
 
@@ -258,17 +260,17 @@ function gCorrida(box,L){
 function gBarras(box,rows,compacto,casas=1){
   rows=[...rows].sort((a,b)=>b.v-a.v);const corte=compacto&&rows.length>12;if(corte)rows=rows.slice(0,6).concat(rows.slice(-6));
   const W=compacto?520:760,rowH=compacto?19:21,top=22,left=compacto?130:160,right=48,gapY=corte?12:0,H=top+rows.length*rowH+6+gapY;
-  const ext=Math.max(1,...rows.map(r=>Math.abs(r.v)));const x=v=>left+(v+ext)/(2*ext)*(W-left-right);
+  const ext=Math.max(1,...rows.map(r=>Math.abs(r.v)));const soPos=rows.every(r=>r.v>=0),lo=soPos?0:-ext;const x=v=>left+(v-lo)/(ext-lo)*(W-left-right);
   const s=svgRoot(W,H,"Barras divergentes");const ax=el("g",{class:"axis"},s);
-  niceTicks(-ext,ext,6).forEach(t=>{el("line",{x1:x(t),x2:x(t),y1:top-6,y2:H-4,stroke:t===0?"#5a5f66":css("--grid")},ax);txt(ax,{x:x(t),y:top-10,"text-anchor":"middle"},sg(t,0))});
+  niceTicks(lo,ext,6).filter(t=>t>=lo).forEach(t=>{el("line",{x1:x(t),x2:x(t),y1:top-6,y2:H-4,stroke:t===0?"#5a5f66":css("--grid")},ax);txt(ax,{x:x(t),y:top-10,"text-anchor":"middle"},soPos?String(t):sg(t,0))});
   rows.forEach((r,i)=>{const y=top+i*rowH+(corte&&i>=6?gapY:0),x0=x(0),x1=x(r.v),pos=r.v>=0,w=Math.max(Math.abs(x1-x0),1.5),h=rowH-7,yy=y+3.5,rx=Math.min(4,w/2),bx=pos?x0:x1;
     txt(s,{x:left-8,y:y+rowH/2+4,"text-anchor":"end",fill:css("--text-primary"),"font-size":compacto?11.5:12.5},short(r.n));
     const d=pos?`M${bx},${yy}h${w-rx}a${rx},${rx} 0 0 1 ${rx},${rx}v${h-2*rx}a${rx},${rx} 0 0 1 -${rx},${rx}h-${w-rx}z`:`M${bx+w},${yy}h-${w-rx}a${rx},${rx} 0 0 0 -${rx},${rx}v${h-2*rx}a${rx},${rx} 0 0 0 ${rx},${rx}h${w-rx}z`;
     el("path",{d,fill:pos?SER[0]:SER[1]},s);
-    txt(s,{x:pos?x1+5:x1-5,y:y+rowH/2+4,"text-anchor":pos?"start":"end",fill:css("--text-secondary"),"font-size":11,"font-family":"JetBrains Mono"},sg(r.v,casas));
+    txt(s,{x:pos?x1+5:x1-5,y:y+rowH/2+4,"text-anchor":pos?"start":"end",fill:css("--text-secondary"),"font-size":11,"font-family":"JetBrains Mono"},soPos?fmt(r.v,casas):sg(r.v,casas));
     hover(el("rect",{x:0,y,width:W,height:rowH,fill:"transparent"},s),r.tip)});
   if(corte)txt(s,{x:left-8,y:top+6*rowH+gapY/2+4,"text-anchor":"end",fill:css("--text-muted"),"font-size":11},"···");
-  box.innerHTML=`<div class="legend"><span><i style="background:${SER[0]}"></i>Acima de zero</span><span><i style="background:${SER[1]}"></i>Abaixo de zero</span>${corte?"<span>mostrando os 6 extremos de cada lado</span>":""}</div>`;
+  box.innerHTML=soPos?"":`<div class="legend"><span><i style="background:${SER[0]}"></i>Acima de zero</span><span><i style="background:${SER[1]}"></i>Abaixo de zero</span>${corte?"<span>mostrando os 6 extremos de cada lado</span>":""}</div>`;
   box.appendChild(s);
 }
 function gMomento(box,L){
