@@ -13,11 +13,12 @@ import os
 import time
 from collections import Counter
 
-from base import CACHE, TODAY, get_json, linreg, log, num, pearson
+from base import CACHE, TODAY, LimiteDeRequisicoes, get_json, linreg, log, num, pearson
 
 TSDB_KEY = os.getenv("THESPORTSDB_KEY") or "123"
 TSDB = f"https://www.thesportsdb.com/api/v1/json/{TSDB_KEY}"
-PAUSA = float(os.getenv("TSDB_PAUSA", "2.3"))  # segundos entre chamadas (limite do plano gratuito)
+PAUSA = float(os.getenv("TSDB_PAUSA", "3.0"))  # segundos entre chamadas (limite do plano gratuito)
+TEMPO_MAX = float(os.getenv("TSDB_TEMPO_MAX", "420"))  # segundos de coleta por execução; o resto fica para a próxima
 
 
 def temporada_atual(tipo: str) -> str:
@@ -55,42 +56,64 @@ def _evento(e):
     }
 
 
-def coletar_liga(lg, orcamento):
-    """Retorna (eventos, info). `orcamento` é um contador mutável de chamadas restantes."""
+class Parar(Exception):
+    pass
+
+
+def coletar_liga(lg, ctl):
+    """Atualiza o cache da liga rodada a rodada. `ctl` = {"fim": timestamp-limite, "chamadas": n}.
+    Devolve (eventos, temporada, completa) — `completa` só é True se todas as rodadas até a atual estão no cache."""
     temp = temporada_atual(lg["tipo"])
     cpath = CACHE / f"tsdb_{lg['id']}_{temp}.json"
     cache = json.loads(cpath.read_text()) if cpath.exists() else {}
     rodadas = cache.get("rodadas", {})
+    fim_temporada = cache.get("fim_em")  # rodada que já veio inteiramente futura (ou vazia)
+
+    def salvar():
+        cpath.write_text(json.dumps({"temporada": temp, "rodadas": rodadas, "fim_em": fim_temporada,
+                                     "atualizado": TODAY.isoformat()}, ensure_ascii=False))
+
     for r in range(1, lg["rodadas"] + 1):
         k = str(r)
         info = rodadas.get(k)
         if info and info.get("fechada"):
             continue
-        if orcamento[0] <= 0:
-            break
+        if time.time() > ctl["fim"]:
+            raise Parar()
         try:
             js = get_json(f"{TSDB}/eventsround.php?id={lg['id']}&r={r}&s={temp}", retries=1)
-            orcamento[0] -= 1
-            time.sleep(PAUSA)
+        except LimiteDeRequisicoes:
+            salvar()
+            raise
         except Exception as e:  # noqa: BLE001
             log("tsdb rodada", lg["nome"], r, e)
-            orcamento[0] -= 1
-            time.sleep(PAUSA * 3)
-            continue
+            time.sleep(PAUSA)
+            break
+        finally:
+            ctl["chamadas"] += 1
+        time.sleep(PAUSA)
         evs = [_evento(e) for e in (js or {}).get("events") or []]
         if not evs:
-            rodadas[k] = {"eventos": [], "fechada": False}
+            fim_temporada = r
             break
         datas = [e["data"] for e in evs if e["data"]]
         antiga = datas and max(datas) < (TODAY - dt.timedelta(days=10)).isoformat()
         fechada = all(e["jogado"] for e in evs) or bool(antiga)
         rodadas[k] = {"eventos": evs, "fechada": fechada}
+        salvar()
         if not any(e["jogado"] for e in evs) and datas and min(datas) > TODAY.isoformat():
-            break  # primeira rodada inteiramente futura: para aqui
-    cache = {"temporada": temp, "rodadas": rodadas, "atualizado": TODAY.isoformat()}
-    cpath.write_text(json.dumps(cache, ensure_ascii=False))
-    evs = [e for r in rodadas.values() for e in r["eventos"]]
-    return evs, temp
+            fim_temporada = r  # primeira rodada inteiramente futura: para aqui
+            break
+    salvar()
+    # completa = rodadas 1..N contíguas no cache, terminando na última rodada da temporada ou numa rodada futura
+    presentes = sorted(int(x) for x in rodadas)
+    contigua = presentes == list(range(1, len(presentes) + 1))
+    ultima = presentes[-1] if presentes else 0
+    ultima_evs = rodadas.get(str(ultima), {}).get("eventos", [])
+    chegou_ao_futuro = bool(ultima_evs) and not any(e["jogado"] for e in ultima_evs)
+    completa = contigua and (ultima >= lg["rodadas"] or chegou_ao_futuro or (fim_temporada and ultima >= fim_temporada - 1))
+    evs = [e for x in rodadas.values() for e in x["eventos"]]
+    return evs, temp, completa, len(presentes)
 
 
 # --------------------------------------------------------------------------- #
@@ -235,20 +258,43 @@ def analisar(lg, eventos, temp):
     }
 
 
-def coletar_e_analisar(orcamento_total=150):
-    orc = [orcamento_total]
-    saida, msgs = [], []
-    for lg in LIGAS:
+def coletar_e_analisar():
+    """Ligas em andamento primeiro; para no primeiro 429 ou ao estourar o tempo e continua na próxima coleta."""
+    ctl = {"fim": time.time() + TEMPO_MAX, "chamadas": 0}
+    saida, msgs, bloqueado = [], [], False
+    ordem = sorted(LIGAS, key=lambda lg: lg["tipo"] == "ano")  # temporadas 2026/27 (em andamento) antes
+    for lg in ordem:
+        temp = temporada_atual(lg["tipo"])
         try:
-            evs, temp = coletar_liga(lg, orc)
-            a = analisar(lg, evs, temp)
-            if a:
-                saida.append(a)
-                msgs.append(f"{lg['nome']} {temp}: rodada {a['rodada']}")
-            else:
-                msgs.append(f"{lg['nome']}: poucos jogos ainda")
+            if bloqueado:
+                raise Parar()
+            evs, temp, completa, n = coletar_liga(lg, ctl)
+        except (LimiteDeRequisicoes, Parar) as e:
+            if isinstance(e, LimiteDeRequisicoes):
+                bloqueado = True
+            cpath = CACHE / f"tsdb_{lg['id']}_{temp}.json"
+            cache = json.loads(cpath.read_text()) if cpath.exists() else {}
+            rod = cache.get("rodadas", {})
+            evs = [e for x in rod.values() for e in x["eventos"]]
+            n = len(rod)
+            presentes = sorted(int(x) for x in rod)
+            ult = rod.get(str(presentes[-1]), {}).get("eventos", []) if presentes else []
+            completa = (presentes == list(range(1, n + 1)) and n > 0 and
+                        (n >= lg["rodadas"] or (ult and not any(x["jogado"] for x in ult))))
         except Exception as e:  # noqa: BLE001
             log("liga", lg["nome"], e)
             msgs.append(f"{lg['nome']}: erro")
-    log("tsdb chamadas usadas:", orcamento_total - orc[0])
-    return saida, msgs, orcamento_total - orc[0]
+            continue
+        if not completa:
+            msgs.append(f"{lg['nome']} {temp}: carregando ({n} rodadas no acervo)")
+            continue
+        a = analisar(lg, evs, temp)
+        if a:
+            saida.append(a)
+            msgs.append(f"{lg['nome']} {temp}: rodada {a['rodada']}")
+        else:
+            msgs.append(f"{lg['nome']}: poucos jogos ainda")
+    if bloqueado:
+        msgs.append("limite de requisições atingido; continua na próxima coleta")
+    log("tsdb chamadas:", ctl["chamadas"])
+    return saida, msgs, ctl["chamadas"]

@@ -45,7 +45,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_KEY }}
         run: |
           [ -z "$THESPORTSDB_KEY" ] && unset THESPORTSDB_KEY
-          python scripts/atualizar.py
+          python scripts/atualizar.py || echo "::warning::coleta terminou com erro; publicando o que foi salvo"
 
       - name: Publicar
         run: |

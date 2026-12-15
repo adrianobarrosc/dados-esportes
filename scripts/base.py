@@ -25,6 +25,10 @@ def log(*a):
     print("[dados-esportes]", *a, file=sys.stderr, flush=True)
 
 
+class LimiteDeRequisicoes(Exception):
+    """A fonte recusou por excesso de chamadas (HTTP 429): quem chamou deve parar e tentar na próxima coleta."""
+
+
 def get_json(url, headers=None, timeout=30, retries=2, data=None):
     h = dict(UA)
     h.update(headers or {})
@@ -35,11 +39,10 @@ def get_json(url, headers=None, timeout=30, retries=2, data=None):
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except Exception as e:  # noqa: BLE001
-            last = e
             if getattr(e, "code", None) == 429:
-                time.sleep(20 * (i + 1))
-            else:
-                time.sleep(1.5 * (i + 1))
+                raise LimiteDeRequisicoes(url) from e
+            last = e
+            time.sleep(1.5 * (i + 1))
     raise last
 
 
