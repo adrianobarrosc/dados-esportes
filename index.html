@@ -50,6 +50,7 @@ article.hero{padding-top:30px}
 .tag.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:1px}
 .tag.fim{color:#a9adb2}
 .tag.top{background:var(--accent);color:#141414;border-color:var(--accent)}
+.tag.nova{color:var(--accent);border-color:var(--accent)}
 article h2{font:600 clamp(26px,3.6vw,40px)/1.1 var(--disp);letter-spacing:.005em;margin:0 0 10px;max-width:26ch}
 article.hero h2{font-size:clamp(30px,4.6vw,52px)}
 .fina{font:400 19px/1.45 var(--serif);color:#c4c6c9;margin:0 0 22px;max-width:62ch;font-style:italic}
@@ -184,7 +185,7 @@ function materia(m,hero){
   const a=document.createElement("article");a.id=m.id;if(hero)a.className="hero";
   const L=(D.ligas||[]).find(l=>l.id===m.liga);
   const P=m.texto.paragrafos||[];
-  a.innerHTML=`<div class="kick">${hero?'<span class="tag top">Tópico do dia</span>':""}<span class="tag kk">${esc(m.kicker)}</span><span class="tag">${esc(m.temporada)}</span>${selo(m.situacao)}</div>
+  a.innerHTML=`<div class="kick">${hero?'<span class="tag top">Tópico do dia</span>':""}${m.nova&&!hero?'<span class="tag nova">Nova</span>':""}<span class="tag kk">${esc(m.kicker)}</span><span class="tag">${esc(m.temporada)}</span>${selo(m.situacao)}</div>
     <h2>${esc(m.texto.titulo)}</h2>${m.texto.linha_fina?`<p class="fina">${esc(m.texto.linha_fina)}</p>`:""}
     ${hero?playerHTML():""}
     <div class="nums">${(m.numeros||[]).map(n=>`<div class="num"><div class="k">${esc(n.rotulo)}</div><div class="v">${esc(n.valor)}</div><div class="d">${esc(n.detalhe||"")}</div></div>`).join("")}</div>`;

@@ -415,7 +415,8 @@ def main():
     ordem = {"andamento": 0, "encerrada": 1}
     mats.sort(key=lambda m: (ordem.get(m["situacao"], 2), -m["score"]))
 
-    # tópico do dia: estável ao longo do dia se continuar entre os mais fortes
+    # ordem da página: matérias novas (ou com texto novo) sobem para o topo; as demais mantêm a ordem anterior.
+    # A primeira da lista é o tópico do áudio, então a novidade mais forte é também a que vira áudio.
     lp = DATA / "latest.json"
     prev = {}
     if lp.exists():
@@ -423,11 +424,19 @@ def main():
             prev = json.loads(lp.read_text())
         except Exception:  # noqa: BLE001
             prev = {}
-    if mats and prev.get("gerado_em", "")[:10] == TODAY.isoformat():
-        pid = (prev.get("topico") or {}).get("id")
-        i = next((k for k, m in enumerate(mats) if m["id"] == pid), None)
-        if i and mats[i]["situacao"] == mats[0]["situacao"] and mats[i]["score"] >= 0.75 * mats[0]["score"]:
-            mats.insert(0, mats.pop(i))
+    anteriores = {m["id"]: (k, m) for k, m in enumerate(prev.get("materias") or [])}
+    agora = NOW.isoformat(timespec="minutes")
+    for m in mats:
+        k, pm = anteriores.get(m["id"], (None, None))
+        m["nova"] = pm is None or pm.get("texto") != m["texto"]
+        m["atualizada_em"] = agora if m["nova"] else (pm.get("atualizada_em") or prev.get("gerado_em") or agora)
+        m["_pos"] = k if k is not None else len(anteriores)
+    if anteriores:  # na primeira coleta tudo é novo: fica a ordem por força
+        novas = [m for m in mats if m["nova"]]  # já ordenadas por situação e força
+        velhas = sorted((m for m in mats if not m["nova"]), key=lambda m: m["_pos"])
+        mats = novas + velhas
+    for m in mats:
+        m.pop("_pos", None)
     topico = mats[0] if mats else None
 
     texto_audio, audio = None, None
