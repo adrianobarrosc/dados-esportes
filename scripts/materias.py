@@ -14,8 +14,7 @@ import urllib.request
 from base import CACHE, TODAY, br, log
 
 TEXTOS = CACHE / "textos.json"
-GEMINI_STATUS = {"ok": 0, "falhas": 0, "erro": None}
-GEMINI_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")
+GEMINI_STATUS = {"ok": 0, "falhas": 0, "erro": None, "modelo": None}
 
 
 def pl(n, sing, plur):
@@ -171,37 +170,59 @@ def _cache():
         return {}
 
 
-def gemini_json(prompt, max_tokens=4096):
+MODELOS = [m for m in [os.getenv("GEMINI_TEXT_MODEL"), "gemini-3.5-flash", "gemini-3.5-flash-lite",
+                        "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"] if m]
+_modelo_ok = {"nome": None}
+
+
+def _chamar(modelo, prompt, max_tokens, pensar):
     key = os.getenv("GEMINI_API_KEY")
-    if not key:
+    cfg = {"responseMimeType": "application/json", "temperature": 0.6, "maxOutputTokens": max_tokens}
+    if not pensar:
+        cfg["thinkingConfig"] = {"thinkingBudget": 0}  # o raciocínio interno consome tokens e corta o JSON
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": cfg}).encode()
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={key}",
+        data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=150) as r:
+        js = json.loads(r.read())
+    parts = js["candidates"][0]["content"]["parts"]
+    txt = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+    txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt)
+    return json.loads(txt)
+
+
+def gemini_json(prompt, max_tokens=8192):
+    if not os.getenv("GEMINI_API_KEY"):
         return None
-    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
-                       "generationConfig": {"responseMimeType": "application/json", "temperature": 0.6,
-                                            "maxOutputTokens": max_tokens,
-                                            # sem "raciocínio" interno: ele consome o limite de tokens e corta o JSON
-                                            "thinkingConfig": {"thinkingBudget": 0}}}).encode()
-    for tentativa in range(2):
-        try:
-            req = urllib.request.Request(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={key}",
-                data=body, headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                js = json.loads(r.read())
-            txt = js["candidates"][0]["content"]["parts"][0]["text"].strip()
-            txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt)
-            out = json.loads(txt)
-            GEMINI_STATUS["ok"] += 1
-            return out
-        except Exception as e:  # noqa: BLE001
-            corpo = ""
-            if hasattr(e, "read"):
-                try:
-                    corpo = e.read().decode("utf-8", "replace")[:300]
-                except Exception:  # noqa: BLE001
-                    pass
-            GEMINI_STATUS["erro"] = f"{type(e).__name__}: {e} {corpo}"[:400]
-            log("gemini", GEMINI_STATUS["erro"])
-            time.sleep(8 * (tentativa + 1))
+    modelos = [_modelo_ok["nome"]] if _modelo_ok["nome"] else MODELOS
+    for modelo in modelos:
+        for pensar in (False, True):
+            try:
+                out = _chamar(modelo, prompt, max_tokens, pensar)
+                _modelo_ok["nome"] = modelo
+                GEMINI_STATUS["ok"] += 1
+                GEMINI_STATUS["modelo"] = modelo
+                return out
+            except Exception as e:  # noqa: BLE001
+                corpo = ""
+                if hasattr(e, "read"):
+                    try:
+                        corpo = e.read().decode("utf-8", "replace")[:240]
+                    except Exception:  # noqa: BLE001
+                        pass
+                code = getattr(e, "code", None)
+                GEMINI_STATUS["erro"] = f"{modelo}: {type(e).__name__} {code or ''} {corpo}"[:400]
+                log("gemini", GEMINI_STATUS["erro"])
+                if code == 404:
+                    break  # modelo indisponível: tenta o próximo
+                if code == 400 and not pensar:
+                    continue  # talvez o modelo não aceite thinkingConfig: tenta sem
+                if code == 429:
+                    time.sleep(30)
+                    continue
+                time.sleep(5)
+                break
     GEMINI_STATUS["falhas"] += 1
     return None
 

@@ -429,8 +429,8 @@ def main():
 
     G = materias.GEMINI_STATUS
     if os.getenv("GEMINI_API_KEY"):
-        mark("Gemini (textos)", G["falhas"] == 0, f"{G['ok']} textos gerados, {G['falhas']} falhas"
-             + (f" — último erro: {G['erro']}" if G["erro"] else "") + " (textos já gerados ficam em cache)", G["ok"])
+        mark("Gemini (textos)", G["falhas"] == 0, f"{G['ok']} textos gerados ({G.get('modelo') or 'nenhum modelo respondeu'}), {G['falhas']} falhas"
+             + (f" — último erro: {G['erro']}" if G["erro"] and G["falhas"] else "") + " (textos já gerados ficam em cache)", G["ok"])
     else:
         mark("Gemini (textos)", False, "sem chave (defina o segredo GEMINI_API_KEY)")
     out = {
