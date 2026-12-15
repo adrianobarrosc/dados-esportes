@@ -90,15 +90,27 @@ if js:
     R = js["MRData"]["RaceTable"]["Races"]
     out["f1_calendario"] = {"n": len(R), "ultima": R and [R[-1]["raceName"], R[-1]["date"]]}
 
-# BALLDONTLIE (se a chave chegar)
+# BALLDONTLIE (se a chave chegar): quais ligas o plano libera
 b = os.getenv("BALLDONTLIE_KEY")
 if b:
-    try:
-        req = urllib.request.Request("https://api.balldontlie.io/v1/games?seasons[]=2026&per_page=5", headers={"Authorization": b})
-        with urllib.request.urlopen(req, timeout=40) as r:
-            out["bdl_nba"] = {"code": r.status, "meta": json.loads(r.read()).get("meta")}
-    except Exception as e:
-        out["bdl_nba"] = {"erro": str(e)[:200]}
+    for nome, url in (("bdl_nba", "v1/games?seasons[]=2026&per_page=3"),
+                      ("bdl_nfl", "nfl/v1/games?seasons[]=2026&per_page=3"),
+                      ("bdl_nfl_standings", "nfl/v1/standings?season=2026"),
+                      ("bdl_mlb", "mlb/v1/games?seasons[]=2026&per_page=3"),
+                      ("bdl_nhl", "nhl/v1/games?seasons[]=2026&per_page=3"),
+                      ("bdl_epl", "epl/v1/games?season=2026&per_page=3"),
+                      ("bdl_ucl", "ucl/v1/games?season=2026&per_page=3"),
+                      ("bdl_nba_stats", "v1/stats?seasons[]=2026&per_page=3")):
+        try:
+            req = urllib.request.Request("https://api.balldontlie.io/" + url, headers={"Authorization": b})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                js = json.loads(r.read())
+                out[nome] = {"code": r.status, "n": len(js.get("data") or []), "ex": json.dumps((js.get("data") or [None])[0], ensure_ascii=False)[:250]}
+        except urllib.error.HTTPError as e:
+            out[nome] = {"code": e.code, "texto": e.read().decode("utf-8", "replace")[:200]}
+        except Exception as e:
+            out[nome] = {"erro": str(e)[:200]}
+        time.sleep(13)  # plano gratuito: 5 chamadas por minuto
 
 Path("data").mkdir(exist_ok=True)
 Path("data/sonda.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
