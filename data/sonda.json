@@ -2,243 +2,11 @@
  "_segredos_presentes": {
   "THESPORTSDB_KEY": false,
   "API_SPORTS_KEY": true,
-  "BALLDONTLIE_KEY": false,
+  "BALLDONTLIE_KEY": true,
   "API_FUTEBOL_KEY": true
  },
- "espn_tab_nfl": {
-  "chaves": [
-   "uid",
-   "id",
-   "name",
-   "abbreviation",
-   "shortName",
-   "children",
-   "isConference",
-   "season",
-   "links",
-   "seasons"
-  ],
-  "season": [
-   {
-    "year": 2026,
-    "startDate": "2026-08-06T07:00Z",
-    "endDate": "2027-02-16T07:59Z",
-    "displayName": "2026",
-    "types": [
-     {
-      "id": "1",
-      "name": "Preseason",
-      "abbreviation": "pre",
-      "startDate": "2026-08-06T07:00Z",
-      "endDate": "2026-09-06T06:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "2",
-      "name": "Regular Season",
-      "abbreviation": "reg",
-      "startDate": "2026-09-06T07:00Z",
-      "endDate": "2027-01-13T07:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "3",
-      "name": "Postseason",
-      "abbreviation": "post",
-      "startDate": "2027-01-13T08:00Z",
-      "endDate": "2027-02-16T07:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "4",
-      "name": "Off Season",
-      "abbreviation": "off",
-      "startDate": "2027-02-16T08:00Z",
-      "endDate": "2027-08-01T06:59Z",
-      "hasStandings": false
-     }
-    ],
-    "seasonYears": "2026"
-   }
-  ],
-  "n_grupos": 2,
-  "n_times": 32,
-  "ex_time": "Los Angeles Chargers",
-  "stats": {
-   "clincher": 0.0,
-   "differential": -108.0,
-   "gamesBehind": 9.0,
-   "losses": 11.0,
-   "playoffSeed": 14.0,
-   "pointDifferential": -108.0,
-   "pointsAgainst": 339.0,
-   "pointsFor": 231.0,
-   "streak": 1.0,
-   "ties": 0.0,
-   "winPercent": 0.15384616,
-   "wins": 2.0,
-   "divisionLosses": 3.0,
-   "divisionRecord": 0.0,
-   "divisionTies": 0.0,
-   "divisionWins": 1.0,
-   "eliminatedDate": "2026-12-06",
-   "lockedDivRank": 0.0,
-   "overall": "2-11",
-   "Home": "0-6",
-   "Road": "2-5",
-   "vs. Div.": "1-3",
-   "vs. Conf.": "2-7"
-  }
- },
- "espn_tab_nba": {
-  "chaves": [
-   "uid",
-   "id",
-   "name",
-   "abbreviation",
-   "shortName",
-   "children",
-   "isConference",
-   "season",
-   "links",
-   "seasons"
-  ],
-  "season": [
-   {
-    "year": 2027,
-    "startDate": "2026-09-30T07:00Z",
-    "endDate": "2027-06-26T06:59Z",
-    "displayName": "2026-27",
-    "types": [
-     {
-      "id": "1",
-      "name": "Preseason",
-      "abbreviation": "pre",
-      "startDate": "2026-09-30T07:00Z",
-      "endDate": "2026-10-20T06:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "2",
-      "name": "Regular Season",
-      "abbreviation": "reg",
-      "startDate": "2026-10-20T07:00Z",
-      "endDate": "2027-04-12T06:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "3",
-      "name": "Postseason",
-      "abbreviation": "post",
-      "startDate": "2027-04-17T07:00Z",
-      "endDate": "2027-06-26T06:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "4",
-      "name": "Off Season",
-      "abbreviation": "off",
-      "startDate": "2027-06-26T07:00Z",
-      "endDate": "2027-09-30T06:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "5",
-      "name": "Play-In Season",
-      "abbreviation": "playin",
-      "startDate": "2027-04-12T07:00Z",
-      "endDate": "2027-04-17T06:59Z",
-      "hasStandings": false
-     }
-    ],
-    "seasonYears": "2026-27"
-   }
-  ],
-  "n_grupos": 2,
-  "n_times": 30,
-  "ex_time": "Milwaukee Bucks",
-  "stats": {
-   "avgPointsAgainst": 120.62963,
-   "avgPointsFor": 110.0,
-   "differential": -10.599999999999994,
-   "divisionWinPercent": 0.25,
-   "gamesBehind": 13.5,
-   "leagueWinPercent": 0.16666667,
-   "losses": 22.0,
-   "playoffSeed": 15.0,
-   "pointDifferential": -287.0,
-   "points": -8.5,
-   "pointsAgainst": 3257.0,
-   "pointsFor": 2970.0,
-   "streak": -4.0,
-   "winPercent": 0.18518518,
-   "wins": 5.0,
-   "gamesAhead": 0.0,
-   "overall": "5-22",
-   "Home": "4-10",
-   "Road": "1-12",
-   "vs. Div.": "1-3",
-   "vs. Conf.": "3-15",
-   "Last Ten Games": "4-6"
-  }
- },
- "espn_tab_mlb": {
-  "chaves": [
-   "uid",
-   "id",
-   "name",
-   "abbreviation",
-   "shortName",
-   "children",
-   "season",
-   "links",
-   "seasons"
-  ],
-  "season": [
-   {
-    "year": 2026,
-    "startDate": "2026-02-19T08:00Z",
-    "endDate": "2026-11-12T07:59Z",
-    "displayName": "2026",
-    "types": [
-     {
-      "id": "1",
-      "name": "Spring Training",
-      "abbreviation": "pre",
-      "startDate": "2026-02-19T08:00Z",
-      "endDate": "2026-03-25T06:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "2",
-      "name": "Regular Season",
-      "abbreviation": "reg",
-      "startDate": "2026-03-25T07:00Z",
-      "endDate": "2026-09-29T06:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "3",
-      "name": "Postseason",
-      "abbreviation": "post",
-      "startDate": "2026-09-29T07:00Z",
-      "endDate": "2026-11-12T07:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "4",
-      "name": "Off Season",
-      "abbreviation": "off",
-      "startDate": "2026-11-12T08:00Z",
-      "endDate": "2027-02-18T07:59Z",
-      "hasStandings": false
-     }
-    ]
-   }
-  ],
-  "n_grupos": 2,
-  "n_times": 30,
-  "ex_time": "New York Yankees",
+ "tab_mlb": {
+  "n": 30,
   "stats": {
    "OTLosses": 11.0,
    "OTWins": 4.0,
@@ -273,71 +41,28 @@
    "roadTies": 0.0,
    "roadWins": 47.0,
    "wildCardPercent": 100.0,
-   "overall": "93-68",
-   "Home": "46-34",
-   "Road": "47-34",
-   "Intradivision": "29-22",
-   "Intraleague": "66-47",
-   "Last Ten Games": "5-5"
-  }
- },
- "espn_tab_nhl": {
-  "chaves": [
-   "uid",
+   "overall": null,
+   "Home": null,
+   "Road": null,
+   "Intradivision": null,
+   "Intraleague": null,
+   "Last Ten Games": null
+  },
+  "team_keys": [
    "id",
+   "uid",
+   "location",
    "name",
    "abbreviation",
-   "children",
-   "season",
-   "links",
-   "seasons"
-  ],
-  "season": [
-   {
-    "year": 2027,
-    "startDate": "2026-09-15T07:00Z",
-    "endDate": "2027-07-01T06:59Z",
-    "displayName": "2026-27",
-    "types": [
-     {
-      "id": "1",
-      "name": "Preseason",
-      "abbreviation": "pre",
-      "startDate": "2026-09-15T07:00Z",
-      "endDate": "2026-09-28T06:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "2",
-      "name": "Regular Season",
-      "abbreviation": "reg",
-      "startDate": "2026-09-28T07:00Z",
-      "endDate": "2027-04-11T06:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "3",
-      "name": "Postseason",
-      "abbreviation": "post",
-      "startDate": "2027-04-11T07:00Z",
-      "endDate": "2027-07-01T06:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "4",
-      "name": "Off Season",
-      "abbreviation": "off",
-      "startDate": "2027-07-01T07:00Z",
-      "endDate": "2027-09-16T06:59Z",
-      "hasStandings": false
-     }
-    ],
-    "seasonYears": "2026-27"
-   }
-  ],
-  "n_grupos": 2,
-  "n_times": 32,
-  "ex_time": "Carolina Hurricanes",
+   "displayName",
+   "shortDisplayName",
+   "isActive",
+   "logos",
+   "links"
+  ]
+ },
+ "tab_nhl": {
+  "n": 32,
   "stats": {
    "otLosses": 3.0,
    "differential": 1.9999999999999996,
@@ -360,333 +85,572 @@
    "rotWins": 25.0,
    "shootoutLosses": 1.0,
    "shootoutWins": 0.0,
-   "overall": "25-4-3, 53 PTS",
-   "Home": "13-2-2",
-   "Road": "12-2-1",
-   "Last Ten Games": "9-1-0, 0 PTS",
-   "vs. Div.": "9-2-0, 0 PTS"
-  }
- },
- "espn_tab_mlb2026": {
-  "chaves": [
-   "uid",
+   "overall": null,
+   "Home": null,
+   "Road": null,
+   "Last Ten Games": null,
+   "vs. Div.": null
+  },
+  "team_keys": [
    "id",
+   "uid",
+   "location",
    "name",
    "abbreviation",
-   "shortName",
-   "children",
-   "season",
-   "links",
-   "seasons"
-  ],
-  "season": [
-   {
-    "year": 2026,
-    "startDate": "2026-02-19T08:00Z",
-    "endDate": "2026-11-12T07:59Z",
-    "displayName": "2026",
-    "types": [
-     {
-      "id": "1",
-      "name": "Spring Training",
-      "abbreviation": "pre",
-      "startDate": "2026-02-19T08:00Z",
-      "endDate": "2026-03-25T06:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "2",
-      "name": "Regular Season",
-      "abbreviation": "reg",
-      "startDate": "2026-03-25T07:00Z",
-      "endDate": "2026-09-29T06:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "3",
-      "name": "Postseason",
-      "abbreviation": "post",
-      "startDate": "2026-09-29T07:00Z",
-      "endDate": "2026-11-12T07:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "4",
-      "name": "Off Season",
-      "abbreviation": "off",
-      "startDate": "2026-11-12T08:00Z",
-      "endDate": "2027-02-18T07:59Z",
-      "hasStandings": false
-     }
-    ]
-   }
-  ],
-  "n_grupos": 2,
-  "n_times": 30,
-  "ex_time": "New York Yankees",
+   "displayName",
+   "shortDisplayName",
+   "isActive",
+   "logos",
+   "links"
+  ]
+ },
+ "tab_nfl": {
+  "n": 32,
   "stats": {
-   "OTLosses": 11.0,
-   "OTWins": 4.0,
-   "avgPointsAgainst": 3.7329192,
-   "avgPointsFor": 4.590062,
-   "clincher": 2.0,
-   "differential": 0.8999999999999995,
-   "divisionWinPercent": 0.5686275,
-   "gamesBehind": 4.5,
-   "gamesPlayed": 161.0,
-   "leagueWinPercent": 0.5840708,
-   "losses": 68.0,
-   "playoffSeed": 4.0,
-   "pointDifferential": 138.0,
-   "points": 12.5,
-   "pointsAgainst": 601.0,
-   "pointsFor": 739.0,
+   "clincher": 0.0,
+   "differential": -108.0,
+   "gamesBehind": 9.0,
+   "losses": 11.0,
+   "playoffSeed": 14.0,
+   "pointDifferential": -108.0,
+   "pointsAgainst": 339.0,
+   "pointsFor": 231.0,
    "streak": 1.0,
    "ties": 0.0,
-   "winPercent": 0.57763976,
-   "wins": 93.0,
-   "divisionGamesBehind": 4.5,
-   "divisionPercent": 0.0,
-   "divisionTied": 0.0,
-   "homeLosses": 34.0,
-   "homeTies": 0.0,
-   "homeWins": 46.0,
-   "magicNumberDivision": 6.0,
-   "magicNumberWildcard": -8.0,
-   "playoffPercent": 100.0,
-   "roadLosses": 34.0,
-   "roadTies": 0.0,
-   "roadWins": 47.0,
-   "wildCardPercent": 100.0,
-   "overall": "93-68",
-   "Home": "46-34",
-   "Road": "47-34",
-   "Intradivision": "29-22",
-   "Intraleague": "66-47",
-   "Last Ten Games": "5-5"
-  }
- },
- "espn_jogos_ucl": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "espn_jogos_uel": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "espn_jogos_uecl": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "espn_jogos_serieb": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "espn_jogos_amistosos": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "espn_jogos_nations": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "espn_jogos_conmebol_elim": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "espn_jogos_uefa_elim": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "espn_tab_ucl": {
-  "chaves": [
-   "uid",
+   "winPercent": 0.15384616,
+   "wins": 2.0,
+   "divisionLosses": 3.0,
+   "divisionRecord": 0.0,
+   "divisionTies": 0.0,
+   "divisionWins": 1.0,
+   "eliminatedDate": null,
+   "lockedDivRank": 0.0,
+   "overall": null,
+   "Home": null,
+   "Road": null,
+   "vs. Div.": null,
+   "vs. Conf.": null
+  },
+  "team_keys": [
    "id",
+   "uid",
+   "location",
    "name",
    "abbreviation",
-   "children",
-   "season",
-   "seasons"
-  ],
-  "season": [
-   {
-    "year": 2026,
-    "startDate": "2026-07-01T04:00Z",
-    "endDate": "2027-07-01T03:59Z",
-    "displayName": "2026-27 UEFA Champions League",
-    "types": [
-     {
-      "id": "1",
-      "name": "League Phase",
-      "abbreviation": "League Phase",
-      "startDate": "2026-08-27T04:00Z",
-      "endDate": "2027-02-15T04:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "2",
-      "name": "Knockout Round Playoffs",
-      "abbreviation": "Knockout Round Playoffs",
-      "startDate": "2027-02-15T05:00Z",
-      "endDate": "2027-03-08T04:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "3",
-      "name": "Round of 16",
-      "abbreviation": "Round of 16",
-      "startDate": "2027-03-08T05:00Z",
-      "endDate": "2027-04-05T03:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "4",
-      "name": "Quarterfinals",
-      "abbreviation": "Quarterfinals",
-      "startDate": "2027-04-05T04:00Z",
-      "endDate": "2027-04-26T03:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "5",
-      "name": "Semifinals",
-      "abbreviation": "Semifinals",
-      "startDate": "2027-04-26T04:00Z",
-      "endDate": "2027-06-01T03:59Z",
-      "hasStandings": false
-     },
-     {
-      "id": "6",
-      "name": "Final",
-      "abbreviation": "Final",
-      "startDate": "2027-06-01T04:00Z",
-      "endDate": "2027-07-01T03:59Z",
-      "hasStandings": false
-     }
-    ],
-    "seasonYears": "2026-27"
-   }
-  ],
-  "n_grupos": 1,
-  "n_times": 36,
-  "ex_time": "Real Madrid",
+   "displayName",
+   "shortDisplayName",
+   "isActive",
+   "logos",
+   "links"
+  ]
+ },
+ "tab_uefa.europa": {
+  "n": 36,
   "stats": {
    "gamesPlayed": 6.0,
    "losses": 0.0,
-   "pointDifferential": 12.0,
-   "points": 18.0,
-   "pointsAgainst": 10.0,
-   "pointsFor": 22.0,
-   "ties": 0.0,
-   "wins": 6.0,
+   "pointDifferential": 14.0,
+   "points": 16.0,
+   "pointsAgainst": 6.0,
+   "pointsFor": 20.0,
+   "ties": 1.0,
+   "wins": 5.0,
    "advanced": 0.0,
    "deductions": 0.0,
    "ppg": 0.0,
    "rank": 1.0,
    "rankChange": 0.0,
-   "overall": "6-0-0"
-  }
- },
- "espn_tab_serieb": {
-  "chaves": [
-   "uid",
+   "overall": null
+  },
+  "team_keys": [
    "id",
+   "uid",
+   "location",
    "name",
    "abbreviation",
-   "children",
-   "season",
-   "seasons"
-  ],
-  "season": [
-   {
-    "year": 2026,
-    "startDate": "2026-01-01T05:00Z",
-    "endDate": "2026-12-31T04:59Z",
-    "displayName": "2026 Brasileiro Serie B",
-    "types": [
-     {
-      "id": "1",
-      "name": "2026 Brasileiro Serie B",
-      "abbreviation": "2026 Serie B",
-      "startDate": "2026-02-08T05:00Z",
-      "endDate": "2026-11-15T04:59Z",
-      "hasStandings": true
-     },
-     {
-      "id": "2",
-      "name": "Promotion Playoffs",
-      "abbreviation": "2026 Playoffs",
-      "startDate": "2026-11-15T05:00Z",
-      "endDate": "2026-12-31T04:59Z",
-      "hasStandings": false
-     }
-    ],
-    "seasonYears": "2026"
-   }
-  ],
-  "n_grupos": 1,
-  "n_times": 20,
-  "ex_time": "Novorizontino",
+   "displayName",
+   "shortDisplayName",
+   "isActive",
+   "logos",
+   "links",
+   "isNational"
+  ]
+ },
+ "tab_uefa.europa.conf": {
+  "n": 36,
   "stats": {
-   "gamesPlayed": 38.0,
-   "losses": 7.0,
-   "pointDifferential": 35.0,
-   "points": 73.0,
-   "pointsAgainst": 32.0,
-   "pointsFor": 67.0,
-   "ties": 10.0,
-   "wins": 21.0,
+   "gamesPlayed": 5.0,
+   "losses": 0.0,
+   "pointDifferential": 7.0,
+   "points": 13.0,
+   "pointsAgainst": 5.0,
+   "pointsFor": 12.0,
+   "ties": 1.0,
+   "wins": 4.0,
    "advanced": 0.0,
    "deductions": 0.0,
    "ppg": 0.0,
    "rank": 1.0,
    "rankChange": 0.0,
-   "overall": "21-10-7"
-  }
- },
- "espn_jogos_nfl": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "espn_jogos_nhl": {
-  "code": 400,
-  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
- },
- "f1_pilotos": {
-  "n_listas": 1,
-  "rodada": "23",
-  "top3": [
-   [
-    "Antonelli",
-    "442",
-    "10"
-   ],
-   [
-    "Verstappen",
-    "341",
-    "5"
-   ],
-   [
-    "Russell",
-    "294",
-    "3"
-   ]
+   "overall": null
+  },
+  "team_keys": [
+   "id",
+   "uid",
+   "location",
+   "name",
+   "abbreviation",
+   "displayName",
+   "shortDisplayName",
+   "isActive",
+   "logos",
+   "links",
+   "isNational"
   ]
  },
- "f1_resultados": {
-  "total": "506",
-  "n_corridas_pagina": 5,
-  "ex": {
-   "corrida": "Australian Grand Prix",
-   "res0": {
-    "position": "1",
-    "grid": "1",
-    "points": "25",
-    "status": "Finished"
+ "sb_dia": {
+  "n_eventos": 18,
+  "liga": [
+   "International Friendly"
+  ],
+  "temporada": [
+   2026
+  ],
+  "n_finalizados": 18,
+  "datas": [
+   "2026-11-17T05:30Z",
+   "2026-11-17T23:30Z"
+  ],
+  "ex": [
+   {
+    "nome": "Colombia at Chile",
+    "data": "2026-11-17T23:00Z",
+    "season": {
+     "year": 2026,
+     "type": 13708,
+     "slug": "2026-international-friendly"
+    },
+    "placar": [
+     [
+      "home",
+      "Chile",
+      "0",
+      false
+     ],
+     [
+      "away",
+      "Colombia",
+      "0",
+      false
+     ]
+    ],
+    "notas": [],
+    "stats_keys": [
+     "appearances",
+     "foulsCommitted",
+     "wonCorners",
+     "goalAssists",
+     "possessionPct",
+     "shotAssists",
+     "shotsOnTarget",
+     "totalGoals",
+     "totalShots"
+    ]
+   },
+   {
+    "nome": "Bolivia at Ecuador",
+    "data": "2026-11-17T23:30Z",
+    "season": {
+     "year": 2026,
+     "type": 13708,
+     "slug": "2026-international-friendly"
+    },
+    "placar": [
+     [
+      "home",
+      "Ecuador",
+      "2",
+      true
+     ],
+     [
+      "away",
+      "Bolivia",
+      "0",
+      false
+     ]
+    ],
+    "notas": [],
+    "stats_keys": [
+     "appearances",
+     "foulsCommitted",
+     "wonCorners",
+     "goalAssists",
+     "possessionPct",
+     "shotAssists",
+     "shotsOnTarget",
+     "totalGoals",
+     "totalShots"
+    ]
+   },
+   {
+    "nome": "Dominican Republic at Uruguay",
+    "data": "2026-11-17T23:30Z",
+    "season": {
+     "year": 2026,
+     "type": 13708,
+     "slug": "2026-international-friendly"
+    },
+    "placar": [
+     [
+      "home",
+      "Uruguay",
+      "5",
+      true
+     ],
+     [
+      "away",
+      "Dominican Republic",
+      "0",
+      false
+     ]
+    ],
+    "notas": [],
+    "stats_keys": [
+     "appearances",
+     "foulsCommitted",
+     "wonCorners",
+     "goalAssists",
+     "possessionPct",
+     "shotAssists",
+     "shotsOnTarget",
+     "totalGoals",
+     "totalShots"
+    ]
    }
-  }
+  ]
  },
- "f1_quali": {
-  "total": "501"
+ "sb_semana": {
+  "code": 400,
+  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
+ },
+ "sb_mes": {
+  "code": 400,
+  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
+ },
+ "sb_ucl_sem_limite": {
+  "code": 400,
+  "texto": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001\u0000\u0000\u0000��\u0003\u0000�,\u0003�7\u0000\u0000\u0000"
+ },
+ "sb_all_intl": {
+  "n_eventos": 65,
+  "liga": [
+   null
+  ],
+  "temporada": [
+   null
+  ],
+  "n_finalizados": 65,
+  "datas": [
+   "2026-11-17T19:00Z",
+   "2026-11-17T14:00Z"
+  ],
+  "ex": [
+   {
+    "nome": "Once Caldas at Atlético Nacional",
+    "data": "2026-11-17T23:30Z",
+    "season": {
+     "year": 2026,
+     "type": 14166,
+     "slug": "semifinals"
+    },
+    "placar": [
+     [
+      "home",
+      "Atlético Nacional",
+      "2",
+      false
+     ],
+     [
+      "away",
+      "Once Caldas",
+      "2",
+      true
+     ]
+    ],
+    "notas": [
+     "2nd Leg - Tied on aggregate - CAL win 4-3 on penalties"
+    ],
+    "stats_keys": []
+   },
+   {
+    "nome": "Internacional de Bogotá at América de Cali",
+    "data": "2026-11-18T01:30Z",
+    "season": {
+     "year": 2026,
+     "type": 14166,
+     "slug": "semifinals"
+    },
+    "placar": [
+     [
+      "home",
+      "América de Cali",
+      "1",
+      true
+     ],
+     [
+      "away",
+      "Internacional de Bogotá",
+      "1",
+      false
+     ]
+    ],
+    "notas": [
+     "2nd Leg - América de Cali win 3-2 on aggregate"
+    ],
+    "stats_keys": []
+   },
+   {
+    "nome": "Pakistan at India",
+    "data": "2026-11-17T14:00Z",
+    "season": {
+     "year": 2026,
+     "type": 14630,
+     "slug": "final"
+    },
+    "placar": [
+     [
+      "home",
+      "India",
+      "2",
+      true
+     ],
+     [
+      "away",
+      "Pakistan",
+      "1",
+      false
+     ]
+    ],
+    "notas": [],
+    "stats_keys": []
+   }
+  ]
+ },
+ "sb_nfl_semana": {
+  "n_eventos": 15,
+  "liga": [
+   "National Football League"
+  ],
+  "temporada": [
+   2026
+  ],
+  "n_finalizados": 15,
+  "datas": [
+   "2026-12-11T01:15Z",
+   "2026-12-15T01:15Z"
+  ],
+  "ex": [
+   {
+    "nome": "New York Giants at Seattle Seahawks",
+    "data": "2026-12-13T21:25Z",
+    "season": {
+     "year": 2026,
+     "type": 2,
+     "slug": "regular-season"
+    },
+    "placar": [
+     [
+      "home",
+      "Seattle Seahawks",
+      "38",
+      true
+     ],
+     [
+      "away",
+      "New York Giants",
+      "10",
+      false
+     ]
+    ],
+    "notas": [],
+    "stats_keys": []
+   },
+   {
+    "nome": "Buffalo Bills at Green Bay Packers",
+    "data": "2026-12-14T01:20Z",
+    "season": {
+     "year": 2026,
+     "type": 2,
+     "slug": "regular-season"
+    },
+    "placar": [
+     [
+      "home",
+      "Green Bay Packers",
+      "37",
+      false
+     ],
+     [
+      "away",
+      "Buffalo Bills",
+      "40",
+      true
+     ]
+    ],
+    "notas": [],
+    "stats_keys": []
+   },
+   {
+    "nome": "Pittsburgh Steelers at Jacksonville Jaguars",
+    "data": "2026-12-15T01:15Z",
+    "season": {
+     "year": 2026,
+     "type": 2,
+     "slug": "regular-season"
+    },
+    "placar": [
+     [
+      "home",
+      "Jacksonville Jaguars",
+      "27",
+      true
+     ],
+     [
+      "away",
+      "Pittsburgh Steelers",
+      "9",
+      false
+     ]
+    ],
+    "notas": [],
+    "stats_keys": []
+   }
+  ]
+ },
+ "sb_nhl_dia": {
+  "n_eventos": 4,
+  "liga": [
+   "National Hockey League"
+  ],
+  "temporada": [
+   2027
+  ],
+  "n_finalizados": 4,
+  "datas": [
+   "2026-12-13T18:00Z",
+   "2026-12-14T01:00Z"
+  ],
+  "ex": [
+   {
+    "nome": "Columbus Blue Jackets at New York Rangers",
+    "data": "2026-12-13T23:00Z",
+    "season": {
+     "year": 2027,
+     "type": 2,
+     "slug": "regular-season"
+    },
+    "placar": [
+     [
+      "home",
+      "New York Rangers",
+      "2",
+      true
+     ],
+     [
+      "away",
+      "Columbus Blue Jackets",
+      "1",
+      false
+     ]
+    ],
+    "notas": [],
+    "stats_keys": [
+     "saves",
+     "savePct",
+     "goals",
+     "ytdGoals",
+     "assists",
+     "points"
+    ]
+   },
+   {
+    "nome": "Anaheim Ducks at Toronto Maple Leafs",
+    "data": "2026-12-14T00:00Z",
+    "season": {
+     "year": 2027,
+     "type": 2,
+     "slug": "regular-season"
+    },
+    "placar": [
+     [
+      "home",
+      "Toronto Maple Leafs",
+      "3",
+      false
+     ],
+     [
+      "away",
+      "Anaheim Ducks",
+      "4",
+      true
+     ]
+    ],
+    "notas": [],
+    "stats_keys": [
+     "saves",
+     "savePct",
+     "goals",
+     "ytdGoals",
+     "assists",
+     "points"
+    ]
+   },
+   {
+    "nome": "Tampa Bay Lightning at St. Louis Blues",
+    "data": "2026-12-14T01:00Z",
+    "season": {
+     "year": 2027,
+     "type": 2,
+     "slug": "regular-season"
+    },
+    "placar": [
+     [
+      "home",
+      "St. Louis Blues",
+      "2",
+      false
+     ],
+     [
+      "away",
+      "Tampa Bay Lightning",
+      "7",
+      true
+     ]
+    ],
+    "notas": [],
+    "stats_keys": [
+     "saves",
+     "savePct",
+     "goals",
+     "ytdGoals",
+     "assists",
+     "points"
+    ]
+   }
+  ]
+ },
+ "f1_calendario": {
+  "n": 23,
+  "ultima": [
+   "Abu Dhabi Grand Prix",
+   "2026-12-06"
+  ]
+ },
+ "bdl_nba": {
+  "code": 200,
+  "meta": {
+   "next_cursor": 21717859,
+   "per_page": 5
+  }
  }
 }
