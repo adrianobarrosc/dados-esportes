@@ -529,6 +529,10 @@ def materia_selecoes(S):
     fatos = {k: S[k] for k in ("periodo", "n", "competicoes", "media_gols", "vit_mandante", "empates", "contra_o_jogo",
                                "exemplos_contra", "goleada", "brasil")}
     fatos["ranking"] = [{k: t[k] for k in ("time", "j", "v", "e", "d", "gp", "gc", "ppj")} for t in S["ranking"][:8]]
+    for k in ("vit_mandante", "empates", "contra_o_jogo"):  # percentuais prontos, para texto e áudio
+        if fatos[k] is not None:
+            fatos[k] = pct(fatos[k], 1)
+    fatos["periodo"] = [_dia(x) for x in S["periodo"]]
     g = S["goleada"]
     p = [f"Entre {_dia(S['periodo'][0])} e {_dia(S['periodo'][1])}, as seleções fizeram {S['n']} jogos em "
          f"{', '.join(S['competicoes'])}, com média de {br(S['media_gols'], 2)} gols por partida."]
