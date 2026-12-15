@@ -427,6 +427,12 @@ def main():
     if not audio and prev.get("audio") and (ROOT / prev["audio"].get("arquivo", "x")).exists():
         audio = {**prev["audio"], "antigo": True}
 
+    G = materias.GEMINI_STATUS
+    if os.getenv("GEMINI_API_KEY"):
+        mark("Gemini (textos)", G["falhas"] == 0, f"{G['ok']} textos gerados, {G['falhas']} falhas"
+             + (f" — último erro: {G['erro']}" if G["erro"] else "") + " (textos já gerados ficam em cache)", G["ok"])
+    else:
+        mark("Gemini (textos)", False, "sem chave (defina o segredo GEMINI_API_KEY)")
     out = {
         "gerado_em": NOW.isoformat(timespec="minutes"),
         "fontes": STATUS,

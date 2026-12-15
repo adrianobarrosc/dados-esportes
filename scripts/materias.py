@@ -14,6 +14,7 @@ import urllib.request
 from base import CACHE, TODAY, br, log
 
 TEXTOS = CACHE / "textos.json"
+GEMINI_STATUS = {"ok": 0, "falhas": 0, "erro": None}
 GEMINI_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")
 
 
@@ -188,10 +189,20 @@ def gemini_json(prompt, max_tokens=4096):
                 js = json.loads(r.read())
             txt = js["candidates"][0]["content"]["parts"][0]["text"].strip()
             txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt)
-            return json.loads(txt)
+            out = json.loads(txt)
+            GEMINI_STATUS["ok"] += 1
+            return out
         except Exception as e:  # noqa: BLE001
-            log("gemini", e)
+            corpo = ""
+            if hasattr(e, "read"):
+                try:
+                    corpo = e.read().decode("utf-8", "replace")[:300]
+                except Exception:  # noqa: BLE001
+                    pass
+            GEMINI_STATUS["erro"] = f"{type(e).__name__}: {e} {corpo}"[:400]
+            log("gemini", GEMINI_STATUS["erro"])
             time.sleep(8 * (tentativa + 1))
+    GEMINI_STATUS["falhas"] += 1
     return None
 
 
