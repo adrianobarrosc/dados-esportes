@@ -11,6 +11,7 @@ on:
     paths:
       - "scripts/**"
       - ".github/workflows/atualizar.yml"
+      - ".github/gatilho.txt"   # editar este arquivo dispara uma atualização
 
 permissions:
   contents: write
