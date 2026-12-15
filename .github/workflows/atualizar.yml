@@ -1,10 +1,8 @@
 name: Atualizar dados e áudio
 
 on:
-  schedule:
-    # 8 atualizações por dia, a cada 3 h. O cron do GitHub usa UTC; em Brasília (UTC-3) isso dá
-    # 21:41, 00:41, 03:41, 06:41, 09:41, 12:41, 15:41 e 18:41
-    - cron: "41 0,3,6,9,12,15,18,21 * * *"
+  # Sem cron do GitHub: as 3 atualizações diárias (07h17, 14h17 e 20h17, Brasília) vêm de uma
+  # tarefa agendada que edita .github/gatilho.txt.
   workflow_dispatch:
   push:
     branches: [main]
