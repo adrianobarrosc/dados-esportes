@@ -292,34 +292,48 @@ def analisar_statsbomb(nome, matches, chutes):
     }
 
 
+TTS_ERRO = {"msg": None}
+
+
 def tts_gemini(texto, destino_wav):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         return False
     import base64
-    model = os.getenv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+    modelos = [m for m in [os.getenv("GEMINI_TTS_MODEL"), "gemini-2.5-flash-preview-tts", "gemini-3.5-flash-tts",
+                           "gemini-3.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"] if m]
     voz = os.getenv("GEMINI_TTS_VOICE", "Charon")
     body = json.dumps({
         "contents": [{"parts": [{"text": "Leia em tom de podcast esportivo, ritmo natural e claro, português do Brasil:\n" + texto}]}],
         "generationConfig": {"responseModalities": ["AUDIO"],
                              "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voz}}}},
     }).encode()
-    try:
-        req = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
-            data=body, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            js = json.loads(r.read())
-        pcm = base64.b64decode(js["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-        raw = destino_wav.with_suffix(".pcm")
-        raw.write_bytes(pcm)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",
-                        "-i", str(raw), str(destino_wav)], check=True)
-        raw.unlink(missing_ok=True)
-        return True
-    except Exception as e:  # noqa: BLE001
-        log("gemini tts", e)
-        return False
+    for model in modelos:
+        for tentativa in range(2):
+            try:
+                req = urllib.request.Request(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
+                    data=body, headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    js = json.loads(r.read())
+                pcm = base64.b64decode(js["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+                raw = destino_wav.with_suffix(".pcm")
+                raw.write_bytes(pcm)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",
+                                "-i", str(raw), str(destino_wav)], check=True)
+                raw.unlink(missing_ok=True)
+                TTS_ERRO["msg"] = None
+                TTS_ERRO["modelo"] = model
+                return True
+            except Exception as e:  # noqa: BLE001
+                code = getattr(e, "code", None)
+                TTS_ERRO["msg"] = f"{model}: {type(e).__name__} {code or ''}"
+                log("gemini tts", TTS_ERRO["msg"])
+                if code in (429, 500, 503):
+                    time.sleep(25)
+                    continue
+                break
+    return False
 
 
 def tts_edge(texto, destino):
@@ -348,7 +362,7 @@ def gerar_audio(texto):
     tmp_wav, tmp_mp3 = AUDIO / "_tmp.wav", AUDIO / "_tmp.mp3"
     motor = None
     if tts_gemini(texto, tmp_wav):
-        motor, origem = "Gemini TTS", tmp_wav
+        motor, origem = f"Gemini TTS ({TTS_ERRO.get('modelo')})", tmp_wav
     elif tts_edge(texto, tmp_mp3):
         motor, origem = "edge-tts (pt-BR-AntonioNeural)", tmp_mp3
     else:
@@ -427,6 +441,8 @@ def main():
     if not audio and prev.get("audio") and (ROOT / prev["audio"].get("arquivo", "x")).exists():
         audio = {**prev["audio"], "antigo": True}
 
+    if audio and not audio.get("antigo") and "edge-tts" in audio.get("motor", "") and TTS_ERRO["msg"]:
+        audio["obs"] = f"voz do Gemini indisponível ({TTS_ERRO['msg']}); usada a voz gratuita"
     G = materias.GEMINI_STATUS
     if os.getenv("GEMINI_API_KEY"):
         mark("Gemini (textos)", G["falhas"] == 0, f"{G['ok']} textos gerados ({G.get('modelo') or 'nenhum modelo respondeu'}), {G['falhas']} falhas"

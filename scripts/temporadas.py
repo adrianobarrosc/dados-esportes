@@ -60,6 +60,20 @@ class Parar(Exception):
     pass
 
 
+def esta_completa(rodadas, lg):
+    """Completa = rodadas 1..k contíguas, onde k é a última rodada da temporada ou a primeira rodada inteiramente
+    futura. Rodadas posteriores a essa (sobras de coletas antigas) são ignoradas."""
+    k = 1
+    while str(k) in rodadas:
+        evs = rodadas[str(k)].get("eventos", [])
+        if evs and not any(e["jogado"] for e in evs):
+            return True, k  # chegou à primeira rodada futura sem buracos
+        if k >= lg["rodadas"]:
+            return True, k
+        k += 1
+    return False, k - 1
+
+
 def coletar_liga(lg, ctl):
     """Atualiza o cache da liga rodada a rodada. `ctl` = {"fim": timestamp-limite, "chamadas": n}.
     Devolve (eventos, temporada, completa) — `completa` só é True se todas as rodadas até a atual estão no cache."""
@@ -105,14 +119,8 @@ def coletar_liga(lg, ctl):
             fim_temporada = r  # primeira rodada inteiramente futura: para aqui
             break
     salvar()
-    # completa = rodadas 1..N contíguas no cache, terminando na última rodada da temporada ou numa rodada futura
-    presentes = sorted(int(x) for x in rodadas)
-    contigua = presentes == list(range(1, len(presentes) + 1))
-    ultima = presentes[-1] if presentes else 0
-    ultima_evs = rodadas.get(str(ultima), {}).get("eventos", [])
-    chegou_ao_futuro = bool(ultima_evs) and not any(e["jogado"] for e in ultima_evs)
-    completa = contigua and (ultima >= lg["rodadas"] or chegou_ao_futuro or (fim_temporada and ultima >= fim_temporada - 1))
-    evs = [e for x in rodadas.values() for e in x["eventos"]]
+    completa, ate = esta_completa(rodadas, lg)
+    presentes = [x for x in rodadas if int(x) <= ate]
     return evs, temp, completa, len(presentes)
 
 
@@ -275,12 +283,9 @@ def coletar_e_analisar():
             cpath = CACHE / f"tsdb_{lg['id']}_{temp}.json"
             cache = json.loads(cpath.read_text()) if cpath.exists() else {}
             rod = cache.get("rodadas", {})
-            evs = [e for x in rod.values() for e in x["eventos"]]
-            n = len(rod)
-            presentes = sorted(int(x) for x in rod)
-            ult = rod.get(str(presentes[-1]), {}).get("eventos", []) if presentes else []
-            completa = (presentes == list(range(1, n + 1)) and n > 0 and
-                        (n >= lg["rodadas"] or (ult and not any(x["jogado"] for x in ult))))
+            completa, ate = esta_completa(rod, lg)
+            evs = [e for k_, x in rod.items() if int(k_) <= ate for e in x["eventos"]]
+            n = ate
         except Exception as e:  # noqa: BLE001
             log("liga", lg["nome"], e)
             msgs.append(f"{lg['nome']}: erro")
