@@ -17,6 +17,10 @@ TEXTOS = CACHE / "textos.json"
 GEMINI_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")
 
 
+def pl(n, sing, plur):
+    return f"{n} {sing if n == 1 else plur}"
+
+
 def pct(x, c=0):
     return br(x * 100, c) + "%"
 
@@ -114,7 +118,7 @@ def texto_modelo(L, ang, fatos, comparacao=None):
     elif ang == "balanco":
         p.append(f"{fatos['campeao']} fechou {nome} com {fatos['pts']} pontos, {fatos['pts'] - fatos['pts_vice']} a mais "
                  f"que {fatos['vice']}, e aproveitamento de {pct(fatos['aproveitamento'], 1)}. Foram {fatos['v']} vitórias, "
-                 f"{fatos['e']} empates e {fatos['d']} derrotas, com {fatos['gp']} gols marcados e {fatos['gc']} sofridos.")
+                 f"{pl(fatos['e'], 'empate', 'empates')} e {pl(fatos['d'], 'derrota', 'derrotas')}, com {fatos['gp']} gols marcados e {fatos['gc']} sofridos.")
         if comparacao:
             p.append(comparacao)
     elif ang == "sorte":
@@ -133,8 +137,9 @@ def texto_modelo(L, ang, fatos, comparacao=None):
                  "acompanhada de mudança no saldo e no volume de chances.")
     elif ang == "apertados":
         a, b = fatos["melhor"], fatos["pior"]
-        p.append(f"Em jogos decididos por um gol, {a['time']} tem {a['v1']} vitórias e {a['d1']} derrotas. "
-                 f"{b['time']} tem {b['v1']} vitórias e {b['d1']} derrotas nesse tipo de partida.")
+        p.append(f"Em jogos decididos por um gol, {a['time']} tem {pl(a['v1'], 'vitória', 'vitórias')} e "
+                 f"{pl(a['d1'], 'derrota', 'derrotas')}. {b['time']} tem {pl(b['v1'], 'vitória', 'vitórias')} e "
+                 f"{pl(b['d1'], 'derrota', 'derrotas')} nesse tipo de partida.")
         p.append("No beisebol, o recorde em jogos decididos por uma corrida é um dos melhores marcadores de sorte: "
                  "ele quase não se repete de uma temporada para outra. No futebol, vale a mesma desconfiança.")
     elif ang == "mando":
