@@ -183,6 +183,7 @@ def _cache():
 MODELOS = [m for m in [os.getenv("GEMINI_TEXT_MODEL"), "gemini-3.5-flash", "gemini-3.5-flash-lite",
                         "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"] if m]
 _modelo_ok = {"nome": None}
+_sem_cota: set = set()  # modelos que estouraram a cota nesta coleta
 
 
 def _chamar(modelo, prompt, max_tokens, pensar):
@@ -205,7 +206,9 @@ def _chamar(modelo, prompt, max_tokens, pensar):
 def gemini_json(prompt, max_tokens=8192):
     if not os.getenv("GEMINI_API_KEY"):
         return None
-    modelos = [_modelo_ok["nome"]] if _modelo_ok["nome"] else MODELOS
+    # o último modelo que funcionou vem primeiro; os demais ficam de reserva (cada um tem cota própria)
+    modelos = ([_modelo_ok["nome"]] if _modelo_ok["nome"] else []) + [m for m in MODELOS if m != _modelo_ok["nome"]
+                                                                     and m not in _sem_cota]
     for modelo in modelos:
         for pensar in (False, True):
             try:
@@ -228,6 +231,11 @@ def gemini_json(prompt, max_tokens=8192):
                     break  # modelo indisponível: tenta o próximo
                 if code == 400 and not pensar:
                     continue  # talvez o modelo não aceite thinkingConfig: tenta sem
+                if code == 429 and "quota" in corpo.lower():
+                    _sem_cota.add(modelo)  # cota esgotada: passa ao próximo modelo
+                    if _modelo_ok["nome"] == modelo:
+                        _modelo_ok["nome"] = None
+                    break
                 if code in (429, 500, 503):
                     time.sleep(25)  # sobrecarga momentânea: espera e tenta de novo
                     continue
@@ -546,8 +554,10 @@ def materia_tabela(L, R=None):
          "Saldo de gols prevê o desempenho futuro melhor do que os pontos, porque sofre menos com o acaso de um lance. "
          "Quem está muito acima do esperado tende a desacelerar; quem está abaixo, a se recuperar.",
          "Os gráficos abaixo mostram os números que sustentam essa leitura."]
-    fb = {"titulo": f"{lider['time']} {'lidera' if L['situacao'] == 'andamento' else 'fecha no topo'} com "
-                    f"{pl(L['diferenca_lider'], 'ponto', 'pontos')} de vantagem",
+    dif = L["diferenca_lider"]
+    fb = {"titulo": (f"{lider['time']} {'lidera' if L['situacao'] == 'andamento' else 'fecha no topo'} com "
+                     f"{pl(dif, 'ponto', 'pontos')} de vantagem") if dif else
+                    f"{lider['time']} e {L['vice']} dividem a ponta com {lider['pts']} pontos",
           "linha_fina": f"{nome} · {L['rodada']} de {L['rodadas']} jogos por time", "paragrafos": p}
     fb["paragrafos"] = paragrafos_recentes(R) + fb["paragrafos"]
     texto, motor = escrever(L["id"], fatos, INSTR_NOTICIA + INSTR_TABELA, fb)
