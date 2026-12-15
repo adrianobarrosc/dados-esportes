@@ -252,7 +252,8 @@ REGRAS = (
 def escrever(chave, fatos, instrucao, fallback):
     """Gera texto com Gemini; reaproveita se os fatos não mudaram."""
     cache = _cache()
-    h = hashlib.sha1(json.dumps([chave, fatos, instrucao], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    h = hashlib.sha1(json.dumps([chave, fatos, instrucao, REGRAS, GLOSSARIO], sort_keys=True,
+                                ensure_ascii=False).encode()).hexdigest()[:16]
     if cache.get(chave, {}).get("hash") == h:
         return cache[chave]["texto"], cache[chave].get("motor", "modelo")
     out = gemini_json(f"{REGRAS}\n\nGLOSSÁRIO: {json.dumps(GLOSSARIO, ensure_ascii=False)}\n\n{instrucao}\n\n"
@@ -322,8 +323,11 @@ INSTR_RODADA = (
 
 
 def materia_rodada(R):
-    fatos = {k: R[k] for k in ("n", "pct_contra", "conv_alvo", "conv_chute", "tem_xg", "xg_total", "gols_com_xg",
-                               "posse_vence", "periodo", "ligas")}
+    fatos = {"jogos_analisados": R["n"], "periodo": R["periodo"], "ligas": R["ligas"],
+             "vitorias_de_quem_produziu_menos": pct(R["pct_contra"], 1),
+             "gols_por_chute_no_alvo": pct(R["conv_alvo"] or 0, 1), "gols_por_chute": pct(R["conv_chute"] or 0, 1),
+             "tem_xg": R["tem_xg"], "xg_total": R["xg_total"], "gols_nos_jogos_com_xg": R["gols_com_xg"],
+             "maior_posse_venceu": pct(R["posse_vence"], 1) if R["posse_vence"] is not None else None}
     fatos["exemplos_contra_o_jogo"] = R["contra_o_jogo"][:5]
     c = R["contra_o_jogo"][0] if R["contra_o_jogo"] else None
     p = [f"Entre {R['n']} jogos recentes das principais ligas, {pct(R['pct_contra'])} terminaram com vitória de quem "

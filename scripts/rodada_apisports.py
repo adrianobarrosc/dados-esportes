@@ -107,14 +107,15 @@ def analisar(acervo):
     linhas = []
     for r in jogos:
         s = r["stats"]
-        cm, cv = s.get("chutes_m") or 0, s.get("chutes_v") or 0
-        am, av = s.get("no_alvo_m") or 0, s.get("no_alvo_v") or 0
+        cm, cv = int(s.get("chutes_m") or 0), int(s.get("chutes_v") or 0)
+        am, av = int(s.get("no_alvo_m") or 0), int(s.get("no_alvo_v") or 0)
         xm, xv = s.get("xg_m"), s.get("xg_v")
         res = "m" if r["gm"] > r["gv"] else "v" if r["gv"] > r["gm"] else "e"
         dom = "m" if (xm is not None and xv is not None and xm > xv) or (xm is None and am > av) else \
               "v" if (xm is not None and xv is not None and xv > xm) or (xm is None and av > am) else "e"
         linhas.append({**{k: r[k] for k in ("id", "data", "liga", "mandante", "visitante", "gm", "gv")},
-                       "chutes": [cm, cv], "no_alvo": [am, av], "posse": [s.get("posse_m"), s.get("posse_v")],
+                       "chutes": [cm, cv], "no_alvo": [am, av], "posse": [int(s["posse_m"]) if s.get("posse_m") is not None else None,
+                                 int(s["posse_v"]) if s.get("posse_v") is not None else None],
                        "xg": [xm, xv] if xm is not None else None,
                        "contra_o_jogo": res != "e" and dom != "e" and res != dom})
     linhas.sort(key=lambda x: x["data"], reverse=True)
