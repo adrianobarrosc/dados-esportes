@@ -4,8 +4,10 @@ Página de análises estatísticas de esporte no espírito *Moneyball*: expectat
 gols esperados (xG), zebras, fator casa e um destaque para o tópico mais
 interessante do momento.
 
-**Atualização:** 8 vezes por dia, a cada 3 horas (00:41, 03:41, 06:41, 09:41, 12:41, 15:41, 18:41 e 21:41, horário de Brasília),
-pelo GitHub Actions (`.github/workflows/atualizar.yml`). Também roda sob demanda em *Actions → Atualizar dados → Run workflow*.
+**Atualização:** uma vez por dia, às 16h (horário de Brasília). Uma tarefa agendada edita `.github/gatilho.txt`, o que dispara
+o workflow `.github/workflows/atualizar.yml`, que puxa das APIs os dados e gera matérias novas. Não há limite de competições:
+as que tiverem dados novos são atualizadas e sobem para o topo; as demais permanecem como estavam, na mesma ordem.
+Também roda sob demanda em *Actions → Atualizar dados → Run workflow*.
 
 ## O que a página publica
 

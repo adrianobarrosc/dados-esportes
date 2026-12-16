@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Dados & Esportes — coletor + análises no espírito Moneyball (roda 8x/dia no GitHub Actions).
+Dados & Esportes — coletor + análises no espírito Moneyball (roda 1x/dia, às 16h de Brasília, no GitHub Actions).
 
 Prioridade: edições do ANO CORRENTE das competições (temporada 2026 / 2026-27).
   - TheSportsDB   → rodadas completas da temporada atual (Premier, La Liga, Serie A, Bundesliga, Ligue 1, Brasileirão)
@@ -394,9 +394,30 @@ def main():
         pm = anteriores.get(m["id"])
         m["nova"] = pm is None or pm.get("texto") != m["texto"]
         m["atualizada_em"] = agora if m["nova"] else (pm.get("atualizada_em") or prev.get("gerado_em") or agora)
+    # sem limite de competições: a que não veio nesta coleta (API fora do ar, sem jogos) continua na página
+    # com a última versão publicada, junto com os dados que os gráficos dela usam
+    ligas_out = ligas + tabs_espn
+    ids_ligas = {L["id"] for L in ligas_out}
+    prev_ligas = {L["id"]: L for L in prev.get("ligas") or []}
+    ids = {m["id"] for m in mats}
+    for pm in prev.get("materias") or []:
+        if pm["id"] in ids:
+            continue
+        pm["nova"] = False
+        mats.append(pm)
+        if pm.get("liga") and pm["liga"] not in ids_ligas and pm["liga"] in prev_ligas:
+            ligas_out.append(prev_ligas[pm["liga"]])
+            ids_ligas.add(pm["liga"])
+        if pm["id"] == "rodada-apisports" and not R:
+            R = prev.get("rodada")
+        if pm["id"] == "nba" and not nba:
+            nba = prev.get("nba")
     if anteriores:  # na primeira coleta tudo é novo: fica a ordem de prioridade
-        # novidades no topo; entre as novas e entre as demais vale a ordem de PRIORIDADE (mats já está nela)
-        mats = [m for m in mats if m["nova"]] + [m for m in mats if not m["nova"]]
+        # atualizadas sobem para o topo (na ordem de PRIORIDADE); as demais mantêm a ordem em que já estavam
+        pos_ant = {m["id"]: i for i, m in enumerate(prev.get("materias") or [])}
+        novas = [m for m in mats if m["nova"]]
+        mantidas = sorted((m for m in mats if not m["nova"]), key=lambda m: pos_ant.get(m["id"], len(pos_ant)))
+        mats = novas + mantidas
     topico = mats[0] if mats else None
 
     # sem áudio: a página não tem mais versão narrada (preserva a cota do Gemini)
@@ -411,7 +432,7 @@ def main():
         "fontes": STATUS,
         "topico": {"id": topico["id"], "titulo": topico["texto"]["titulo"]} if topico else None,
         "materias": mats,
-        "ligas": ligas + tabs_espn,
+        "ligas": ligas_out,
         "rodada": R,
         "nba": nba,
         "arquivo": arquivo,

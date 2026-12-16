@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dados & Esportes</title>
-<meta name="description" content="Jornalismo de dados esportivos no espírito Moneyball: matérias e infográficos das competições da temporada atual, atualizados 8 vezes por dia.">
+<meta name="description" content="Jornalismo de dados esportivos no espírito Moneyball: matérias e infográficos das competições da temporada atual, atualizados uma vez por dia, às 16h.">
 <meta name="theme-color" content="#0f1113">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -138,7 +138,7 @@ footer{padding:40px 0 80px;color:var(--text-muted);font-size:12px;text-align:cen
   <section class="extra" id="arquivo"></section>
   <section class="extra" id="fontesSec">
     <h3>Fontes e método</h3>
-    <p class="sub">A página é refeita 8 vezes por dia. As matérias tratam só das edições do ano corrente (temporada 2026 ou 2026/27); edições anteriores aparecem apenas como comparação ou no arquivo. Os textos são escritos automaticamente a partir dos números calculados — nenhum número é digitado à mão.</p>
+    <p class="sub">A página é refeita uma vez por dia, às 16h (Brasília); as competições com dados novos sobem para o topo e as demais ficam como estavam. As matérias tratam só das edições do ano corrente (temporada 2026 ou 2026/27); edições anteriores aparecem apenas como comparação ou no arquivo. Os textos são escritos automaticamente a partir dos números calculados — nenhum número é digitado à mão.</p>
     <div class="card" id="fontes"></div>
   </section>
 </div>
@@ -168,13 +168,14 @@ const selo=s=>s==="andamento"?'<span class="tag live">em andamento</span>':s==="
 let D=null;
 fetch("data/latest.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(e=>{$("#materias").innerHTML='<article><p class="empty">Ainda não há dados — a coleta roda em instantes.</p></article>';console.error(e)});
 
+function proxima(g){const p=new Date(Date.UTC(g.getUTCFullYear(),g.getUTCMonth(),g.getUTCDate(),19,0));if(p-g<1800e3)p.setUTCDate(p.getUTCDate()+1);return p.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",timeZone:"America/Sao_Paulo"})+", 16h"}
 function render(){
   const g=new Date(D.gerado_em);
   $("#upd").textContent="Atualizado em "+g.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+".";
   const F=D.fontes||{},ok=Object.values(F).filter(f=>f.ok).length;
   const M=D.materias||[];
   $("#ticker").innerHTML=`<span class="pill">Atualizado <b>${g.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</b></span>
-   <span class="pill">Próxima <b>~${new Date(g.getTime()+3*3600e3).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</b></span>
+   <span class="pill">Próxima <b>${proxima(g)}</b></span>
    <span class="pill">Matérias <b>${M.length}</b></span><span class="pill">Fontes ativas <b>${ok}/${Object.keys(F).length}</b></span>`;
   $("#indice").innerHTML=M.map(m=>`<a href="#${m.id}">${m.situacao==="andamento"?'<span class="lv"></span>':""}${esc(m.kicker.split(" · ")[0])}</a>`).join("")+(D.arquivo&&D.arquivo.length?'<a href="#arquivo">Arquivo</a>':"")+'<a href="#fontesSec">Fontes</a>';
   const host=$("#materias");host.innerHTML="";

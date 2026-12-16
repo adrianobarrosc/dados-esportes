@@ -1,8 +1,8 @@
 name: Atualizar dados
 
 on:
-  # Sem cron do GitHub: as 3 atualizações diárias (07h17, 14h17 e 20h17, Brasília) vêm de uma
-  # tarefa agendada que edita .github/gatilho.txt.
+  # Sem cron do GitHub: a atualização diária (16h, Brasília) vem de uma tarefa agendada
+  # que edita .github/gatilho.txt.
   workflow_dispatch:
   push:
     branches: [main]
