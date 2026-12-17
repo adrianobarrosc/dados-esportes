@@ -44,6 +44,26 @@ PRIORIDADE = [
 ]
 
 
+# agenda de buscas de novidades (dia da semana em Brasília: 0 = segunda ... 6 = domingo).
+# Só as competições do dia ganham texto novo e sobem para o topo; as demais ficam com a última versão publicada.
+AGENDA = {
+    0: ["liga-4351", "espn-bra.2", "f1"],                                          # Brasileirão A e B, Fórmula 1
+    1: ["liga-4328", "liga-4335", "liga-4332", "liga-4331", "liga-4334", "nfl"],   # Premier, La Liga, Serie A, Bundesliga, Ligue 1, NFL
+    2: ["nba", "mlb", "nhl"],
+    3: ["espn-uefa.champions"],
+    4: ["espn-uefa.europa.conf", "espn-uefa.europa"],
+}
+AGENDA_DIA_25 = ["selecoes"]  # dia 25 de cada mês: jogos de seleções
+SEMPRE = {"rodada-apisports"}  # a "Rodada recente" é atualizada todo dia (é o destaque quando o dia não traz novidade)
+
+
+def agenda_de_hoje():
+    ids = set(AGENDA.get(TODAY.weekday(), []))
+    if TODAY.day == 25:
+        ids |= set(AGENDA_DIA_25)
+    return ids
+
+
 def temporadas_nba():
     ini = TODAY.year if TODAY.month >= 7 else TODAY.year - 1
     return [f"{ini}-{ini + 1}"]
@@ -390,10 +410,26 @@ def main():
             prev = {}
     anteriores = {m["id"]: m for m in prev.get("materias") or []}
     agora = NOW.isoformat(timespec="minutes")
+    prev_ligas = {L["id"]: L for L in prev.get("ligas") or []}
+    # agenda: fora do dia da competição, a página mantém a versão anterior (texto e dados dos gráficos)
+    hoje = agenda_de_hoje() | SEMPRE
+    fora = {}
+    for i, m in enumerate(mats):
+        if m["id"] in hoje:
+            continue
+        pm = anteriores.get(m["id"])
+        if pm is not None:
+            mats[i] = pm
+            if pm.get("liga") and pm["liga"] in prev_ligas:
+                fora[pm["liga"]] = prev_ligas[pm["liga"]]
+        if m["id"] == "nba" and prev.get("nba") is not None:
+            nba = prev.get("nba")
+    ligas = [fora.get(L["id"], L) for L in ligas]
+    tabs_espn = [fora.get(T["id"], T) for T in tabs_espn]
     for m in mats:
         pm = anteriores.get(m["id"])
-        m["nova"] = pm is None or pm.get("texto") != m["texto"]
-        m["atualizada_em"] = agora if m["nova"] else (pm.get("atualizada_em") or prev.get("gerado_em") or agora)
+        m["nova"] = m["id"] in hoje and (pm is None or pm.get("texto") != m["texto"])
+        m["atualizada_em"] = agora if (m["nova"] or pm is None) else (pm.get("atualizada_em") or prev.get("gerado_em") or agora)
     # sem limite de competições: a que não veio nesta coleta (API fora do ar, sem jogos) continua na página
     # com a última versão publicada, junto com os dados que os gráficos dela usam
     ligas_out = ligas + tabs_espn
@@ -418,6 +454,10 @@ def main():
         novas = [m for m in mats if m["nova"]]
         mantidas = sorted((m for m in mats if not m["nova"]), key=lambda m: pos_ant.get(m["id"], len(pos_ant)))
         mats = novas + mantidas
+    # se nenhuma competição do dia trouxe assunto novo, a "Rodada recente" abre a página
+    if not any(m["nova"] and m["id"] not in SEMPRE for m in mats):
+        rr = [m for m in mats if m["id"] == "rodada-apisports"]
+        mats = rr + [m for m in mats if m["id"] != "rodada-apisports"]
     topico = mats[0] if mats else None
 
     # sem áudio: a página não tem mais versão narrada (preserva a cota do Gemini)
